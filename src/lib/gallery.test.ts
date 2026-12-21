@@ -1,0 +1,88 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {
+  formatPhotoCaption,
+  formatShutterSpeed,
+  getGalleryCameraStamp,
+  pickAdjacentIndex,
+  resolveSwipeDirection,
+} from './gallery.ts';
+
+test('formatPhotoCaption formats full EXIF fields with double spaces', () => {
+  const caption = formatPhotoCaption({
+    focalMm: 117,
+    aperture: 3.5,
+    exposureTime: 1 / 250,
+    iso: 100,
+    date: 'Aug 2026',
+  });
+  assert.equal(caption, '117mm  f/3.5  1/250  ISO 100  Aug 2026');
+});
+
+test('formatPhotoCaption omits missing, zero, negative, and invalid fields', () => {
+  const caption = formatPhotoCaption({
+    focalMm: 0,
+    aperture: null,
+    exposureTime: -1,
+    iso: Number.NaN,
+    date: '   ',
+  });
+  assert.equal(caption, '');
+
+  const partial = formatPhotoCaption({
+    focalMm: 24.4,
+    aperture: 2.0,
+    exposureTime: null,
+    iso: 400.6,
+    date: null,
+  });
+  assert.equal(partial, '24mm  f/2  ISO 401');
+});
+
+test('formatPhotoCaption ignores GPS properties even if present on input', () => {
+  const withGps = {
+    focalMm: 50,
+    aperture: 1.8,
+    exposureTime: 1 / 500,
+    iso: 200,
+    date: 'Sep 2026',
+    latitude: 44.17,
+    longitude: 28.64,
+    GPSLatitude: 44.17,
+    GPSLongitude: 28.64,
+    gps: '44.17N 28.64E',
+  };
+  const caption = formatPhotoCaption(withGps);
+  assert.equal(caption, '50mm  f/1.8  1/500  ISO 200  Sep 2026');
+  assert.equal(caption.includes('44.17'), false);
+  assert.equal(caption.includes('28.64'), false);
+  assert.equal(/gps/i.test(caption), false);
+});
+
+test('formatShutterSpeed handles sub-second, whole, and fractional durations', () => {
+  assert.equal(formatShutterSpeed(1 / 250), '1/250');
+  assert.equal(formatShutterSpeed(2), '2s');
+  assert.equal(formatShutterSpeed(1.5), '1.5s');
+  assert.equal(formatShutterSpeed(0), null);
+  assert.equal(formatShutterSpeed(undefined), null);
+});
+
+test('getGalleryCameraStamp omits stamp when no camera model is known', () => {
+  assert.equal(getGalleryCameraStamp([]), null);
+  assert.equal(getGalleryCameraStamp([{ camera: '' }, { camera: '   ' }, { camera: null }]), null);
+  assert.equal(
+    getGalleryCameraStamp([{ camera: 'Pixel 7 Pro' }, { camera: 'pixel 7 pro' }, { camera: '' }]),
+    'PIXEL 7 PRO',
+  );
+});
+
+test('pickAdjacentIndex and resolveSwipeDirection handle wrap-around and swipe threshold', () => {
+  assert.equal(pickAdjacentIndex(0, -1, 7), 6);
+  assert.equal(pickAdjacentIndex(6, 1, 7), 0);
+  assert.equal(pickAdjacentIndex(0, 1, 0), -1);
+
+  assert.equal(resolveSwipeDirection(-80, 10, 48), 1);
+  assert.equal(resolveSwipeDirection(80, -10, 48), -1);
+  assert.equal(resolveSwipeDirection(-30, 0, 48), 0);
+  assert.equal(resolveSwipeDirection(-60, 70, 48), 0);
+});

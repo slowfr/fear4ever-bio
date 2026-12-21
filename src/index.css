@@ -1,0 +1,589 @@
+@import "tailwindcss";
+
+/* Self-hosted latin-only fonts: Barlow Condensed (800/900 normal), Barlow (500/600), JetBrains Mono (500/700) */
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 800;
+  src: url('@fontsource/barlow-condensed/files/barlow-condensed-latin-800-normal.woff2')
+    format('woff2');
+}
+
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 900;
+  src: url('@fontsource/barlow-condensed/files/barlow-condensed-latin-900-normal.woff2')
+    format('woff2');
+}
+
+@font-face {
+  font-family: 'Barlow';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url('@fontsource/barlow/files/barlow-latin-500-normal.woff2')
+    format('woff2');
+}
+
+@font-face {
+  font-family: 'Barlow';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url('@fontsource/barlow/files/barlow-latin-600-normal.woff2')
+    format('woff2');
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url('@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2')
+    format('woff2');
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url('@fontsource/jetbrains-mono/files/jetbrains-mono-latin-700-normal.woff2')
+    format('woff2');
+}
+
+@font-face {
+  font-family: 'Titan One';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('@fontsource/titan-one/files/titan-one-latin-400-normal.woff2')
+    format('woff2');
+}
+
+@theme {
+  --color-ink: #0A0A0F;
+  --color-ink-2: #14141C;
+  --color-paper: #F4F1EA;
+  --color-paper-dim: rgba(244, 241, 234, 0.72);
+  --color-pink: #FF2D87;
+  --color-cyan: #00E5FF;
+  --color-purple: #7B2CFF;
+  --color-deep: #1B0B3A;
+
+  --font-display: 'Barlow Condensed', system-ui, sans-serif;
+  --font-sans: 'Barlow', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --text-section: clamp(3.6rem, 12.5vw, 13rem);
+  --text-body: clamp(0.975rem, 1.05vw, 1.0625rem);
+}
+
+@layer base {
+  html {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+    font-family: var(--font-sans);
+    font-weight: 500;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+    font-size: var(--text-body);
+    line-height: 1.55;
+    overflow-x: clip;
+  }
+
+  *:focus-visible {
+    outline: 3px solid var(--color-cyan);
+    outline-offset: 3px;
+  }
+}
+
+/* Display typography: Barlow Condensed 900 upright uppercase */
+.hud-display {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-style: normal;
+  text-transform: uppercase;
+  line-height: 0.87;
+  letter-spacing: -0.005em;
+}
+
+/* Prevent descender clipping inside masked display wrappers */
+.hud-mask-pad {
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+
+/* Static halftone dots (variable size & colour) */
+.halftone,
+.halftone-dots {
+  --halftone-size: 14px;
+  --halftone-color: #0A0A0F;
+  background-image: radial-gradient(circle, var(--halftone-color) 2px, transparent 2.2px);
+  background-size: var(--halftone-size) var(--halftone-size);
+}
+
+/* Static 160px noise tile overlay inside hero only */
+.grain {
+  background-image: url('./assets/grain-160.png');
+  background-repeat: repeat;
+  background-size: 160px 160px;
+  opacity: 0.07;
+}
+
+/* Top-edge thin ruler-tick strip */
+.ruler-ticks {
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(244, 241, 234, 0.24) 0 1px,
+    transparent 1px 10px
+  );
+}
+
+/* Static diagonal hazard tape pattern */
+.hazard-tape {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--color-pink) 0 14px,
+    var(--color-ink) 14px 28px
+  );
+}
+
+/* Oversized outlined 2 behind hero content */
+.hero-bg-stroke-2 {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-style: normal;
+  line-height: 0.78;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(244, 241, 234, 0.12);
+}
+
+/* Outlined marquee text: Barlow Condensed 900 upright uppercase */
+.marquee-stroke {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-style: normal;
+  text-transform: uppercase;
+  line-height: 0.88;
+  letter-spacing: -0.005em;
+  color: transparent;
+  -webkit-text-stroke: 2px rgba(244, 241, 234, 0.28);
+}
+
+/* Header nav link underline growing from left (scaleX, 200ms) */
+.nav-link-underline {
+  position: relative;
+}
+
+.nav-link-underline::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nav-link-underline:hover::after,
+.nav-link-underline:focus-visible::after,
+.nav-link-underline[aria-current='true']::after {
+  transform: scaleX(1);
+}
+
+/* Straight rectangular button with left-to-right fill wipe (180ms expo.out) + 2px active press */
+.slab-action {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 90ms ease-out;
+}
+
+.slab-action:active {
+  transform: translateY(2px);
+}
+
+.slab-action-face {
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.slab-action-primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-cyan);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 0;
+}
+
+.slab-action:hover .slab-action-primary::before,
+.slab-action:focus-visible .slab-action-primary::before {
+  transform: scaleX(1);
+}
+
+.slab-action-label {
+  position: relative;
+  z-index: 1;
+}
+
+.slab-action:focus-visible {
+  outline: 3px solid var(--color-cyan);
+  outline-offset: 4px;
+}
+
+/* Straight paper outline button with purple fill wipe */
+.slab-outline-border {
+  position: relative;
+  background-color: var(--color-paper);
+  padding: 2px;
+}
+
+.slab-outline-inner {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.slab-outline-inner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-purple);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 0;
+}
+
+.slab-action:hover .slab-outline-inner::before,
+.slab-action:focus-visible .slab-outline-inner::before {
+  transform: scaleX(1);
+}
+
+/* Presence animations */
+@keyframes status-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  75%,
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}
+
+.presence-ping-ring {
+  animation: status-ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes eq-bar {
+  0%,
+  100% {
+    transform: scaleY(0.28);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.presence-eq-bar {
+  transform-origin: bottom;
+  animation-name: eq-bar;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.presence-paused .presence-ping-ring,
+.presence-paused .presence-eq-bar {
+  animation-play-state: paused;
+}
+
+@keyframes spotify-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.spotify-progress-bar {
+  transform-origin: left;
+  animation-name: spotify-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes presence-cut-in {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.presence-cut-in {
+  animation: presence-cut-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Skip link */
+.skip-link {
+  position: fixed;
+  top: 0;
+  left: 1rem;
+  z-index: 100;
+  background-color: var(--color-cyan);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  padding: 0.65rem 1rem;
+  transform: translateY(-120%);
+  transition: transform 120ms ease-out;
+}
+
+.skip-link:focus {
+  transform: translateY(0.75rem);
+}
+
+/* Idle decorative animations (transform-only, paused off-screen & disabled under reduced motion) */
+@keyframes mark-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes mark-stamp-bob {
+  0%,
+  100% {
+    transform: rotate(-13.5deg);
+  }
+  50% {
+    transform: rotate(-10.5deg);
+  }
+}
+
+.mark-spin-60 {
+  animation: mark-spin 60s linear infinite;
+}
+
+.mark-spin-40 {
+  animation: mark-spin 40s linear infinite;
+}
+
+.mark-stamp-bob {
+  transform: rotate(-12deg);
+  animation: mark-stamp-bob 6s ease-in-out infinite;
+}
+
+.hero-paused .mark-spin-60,
+.hero-paused .mark-spin-40,
+.hero-paused .mark-stamp-bob {
+  animation-play-state: paused;
+}
+
+/* Rotation light pastel poster (color-mix derived from existing tokens, zero gradients) */
+.rotation-surface {
+  background-color: color-mix(in srgb, var(--color-purple) 12%, var(--color-paper));
+}
+
+.rotation-pill {
+  background-color: color-mix(in srgb, var(--color-purple) 20%, var(--color-paper));
+}
+
+.rotation-halftone-pink {
+  --halftone-color: color-mix(in srgb, var(--color-pink) 30%, var(--color-paper));
+  --halftone-size: 16px;
+}
+
+.rotation-heading-font {
+  font-family: 'Titan One', var(--font-display);
+  font-weight: 400;
+  line-height: 0.96;
+}
+
+.rotation-bubble-btn {
+  transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.rotation-bubble-btn:hover {
+  transform: scale(1.05);
+}
+
+.rotation-bubble-btn:focus-visible,
+.rotation-control:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+@keyframes rotation-bob {
+  0%,
+  100% {
+    transform: translateY(-5px);
+  }
+  50% {
+    transform: translateY(5px);
+  }
+}
+
+.rotation-bob-1 {
+  animation: rotation-bob 5.4s ease-in-out infinite;
+}
+
+.rotation-bob-2 {
+  animation: rotation-bob 6.2s ease-in-out -1.8s infinite;
+}
+
+.rotation-bob-3 {
+  animation: rotation-bob 6.9s ease-in-out -3.4s infinite;
+}
+
+.rotation-paused .rotation-bob-1,
+.rotation-paused .rotation-bob-2,
+.rotation-paused .rotation-bob-3 {
+  animation-play-state: paused;
+}
+
+.rotation-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 18px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.rotation-range::-webkit-slider-runnable-track {
+  height: 4px;
+  background-color: var(--color-ink);
+}
+
+.rotation-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border-radius: 9999px;
+  background-color: var(--color-pink);
+  border: 2px solid var(--color-ink);
+}
+
+.rotation-range::-moz-range-track {
+  height: 4px;
+  background-color: var(--color-ink);
+}
+
+.rotation-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background-color: var(--color-pink);
+  border: 2px solid var(--color-ink);
+}
+
+/* Gallery static halftone dot overlay (ink dots at 35% opacity) & lightbox open animation */
+.gallery-halftone {
+  background-image: radial-gradient(circle, rgba(10, 10, 15, 0.35) 1.5px, transparent 1.7px);
+  background-size: 9px 9px;
+}
+
+@keyframes gallery-lightbox-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.gallery-lightbox-frame {
+  animation: gallery-lightbox-in 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Transmission tape strip & hard-cut SENT stamp thump (zero gradients, zero blur) */
+.transmission-tape {
+  background-color: color-mix(in srgb, var(--color-cyan) 36%, var(--color-paper));
+}
+
+@keyframes transmission-stamp-thump {
+  0% {
+    opacity: 0;
+    transform: rotate(-7deg) scale(1.38);
+  }
+  45% {
+    opacity: 1;
+    transform: rotate(-7deg) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(-7deg) scale(1);
+  }
+}
+
+.transmission-sent-stamp {
+  transform: rotate(-7deg);
+  animation: transmission-stamp-thump 180ms steps(3, end) both;
+}
+
+/* Loadout roster select column transition (4 panels only) */
+.loadout-grid {
+  transition: grid-template-columns 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slab-action,
+  .slab-action-primary::before,
+  .slab-outline-inner::before,
+  .nav-link-underline::after,
+  .skip-link,
+  .rotation-bubble-btn,
+  .loadout-grid {
+    transition: none;
+  }
+
+  .presence-ping-ring,
+  .presence-eq-bar,
+  .presence-cut-in,
+  .spotify-progress-bar,
+  .mark-spin-60,
+  .mark-spin-40,
+  .mark-stamp-bob,
+  .rotation-bob-1,
+  .rotation-bob-2,
+  .rotation-bob-3,
+  .gallery-lightbox-frame,
+  .transmission-sent-stamp {
+    animation: none;
+  }
+
+  .mark-stamp-bob {
+    transform: rotate(-12deg);
+  }
+}
