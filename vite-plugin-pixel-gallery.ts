@@ -10,7 +10,45 @@ const RESOLVED_ID = `\0${VIRTUAL_ID}`
 const IMAGE_RE = /\.(jpe?g|png|webp|avif)$/i
 const GRID_WIDTH = 800
 const FULL_WIDTH = 2000
-const PIPELINE_VERSION = 'v2'
+const PIPELINE_VERSION = 'v3'
+
+type Rgb = readonly [number, number, number]
+
+const DUOTONE_PAIRS: ReadonlyArray<{ shadow: Rgb; highlight: Rgb }> = [
+  { shadow: [0x1b, 0x0b, 0x3a], highlight: [0xff, 0xd3, 0xe6] },
+  { shadow: [0x2a, 0x0e, 0x6b], highlight: [0xf4, 0xf1, 0xea] },
+]
+
+function buildTwoColorDuotoneRgb(
+  gray: Buffer,
+  pair: { shadow: Rgb; highlight: Rgb },
+): Buffer {
+  const pixelCount = gray.length
+  let sum = 0
+  for (let i = 0; i < pixelCount; i += 1) {
+    sum += gray[i]
+  }
+  const mean = pixelCount > 0 ? sum / pixelCount : 128
+  // Lift midtones on dark photos (night/moon/sunset) so subjects stay legible.
+  const gamma = mean < 72 ? 0.56 : mean < 105 ? 0.72 : 0.92
+
+  const rgb = Buffer.allocUnsafe(pixelCount * 3)
+  const sr = pair.shadow[0]
+  const sg = pair.shadow[1]
+  const sb = pair.shadow[2]
+  const dr = pair.highlight[0] - sr
+  const dg = pair.highlight[1] - sg
+  const db = pair.highlight[2] - sb
+
+  for (let i = 0; i < pixelCount; i += 1) {
+    const t = Math.pow(gray[i] / 255, gamma)
+    const out = i * 3
+    rgb[out] = Math.round(sr + dr * t)
+    rgb[out + 1] = Math.round(sg + dg * t)
+    rgb[out + 2] = Math.round(sb + db * t)
+  }
+  return rgb
+}
 
 const EXIF_FIELDS = [
   'Model',
@@ -231,6 +269,7 @@ export function buildPhotoRecord(
 async function ensureResponsiveVariants(
   fullPath: string,
   filename: string,
+  index: number,
   cacheDir: string,
 ): Promise<{
   grid: PhotoFormatSources
@@ -241,9 +280,11 @@ async function ensureResponsiveVariants(
   assets: GeneratedAssetEntry[]
 }> {
   const inputBuffer = await fs.promises.readFile(fullPath)
+  const pairIndex = index % DUOTONE_PAIRS.length
   const hash = crypto
     .createHash('sha1')
     .update(PIPELINE_VERSION)
+    .update(`-p${pairIndex}-`)
     .update(inputBuffer)
     .digest('hex')
     .slice(0, 8)
@@ -312,16 +353,20 @@ async function ensureResponsiveVariants(
       withoutEnlargement: true,
     })
 
-    // Intermediate sRGB buffer avoids sharp staying in 1-channel b-w space when tinting.
-    const duoGrayBuffer = await baseGrid
+    const { data: grayRaw, info: grayInfo } = await baseGrid
       .clone()
       .grayscale()
       .normalise()
-      .toColourspace('srgb')
-      .toBuffer()
-    const baseDuo = sharp(duoGrayBuffer)
-      .linear(1.14, -14)
-      .tint({ r: 255, g: 46, b: 136 })
+      .raw()
+      .toBuffer({ resolveWithObject: true })
+    const duoRgb = buildTwoColorDuotoneRgb(grayRaw, DUOTONE_PAIRS[pairIndex])
+    const baseDuo = sharp(duoRgb, {
+      raw: {
+        width: grayInfo.width,
+        height: grayInfo.height,
+        channels: 3,
+      },
+    })
 
     const [
       gridAvif,
@@ -439,7 +484,7 @@ async function scanAndProcessPhotos(
             gps: false,
           })
           .catch(() => null) as Promise<ExifPayload | null>,
-        ensureResponsiveVariants(fullPath, filename, cacheDir),
+        ensureResponsiveVariants(fullPath, filename, index, cacheDir),
       ])
 
       for (const asset of processed.assets) {

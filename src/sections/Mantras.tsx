@@ -3,9 +3,17 @@ import gsap from 'gsap';
 import { Draggable } from 'gsap/Draggable';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Barcode, Sparkle, Stamp, Tag } from '../components/marks';
+import { HeadingHit } from '../components/HeadingHit';
 import { Window } from '../components/Window';
 import { QUOTES } from '../data/quotes';
-import { MOTION_CONFIG, prefersReducedMotionNow, useReducedMotion } from '../lib/motion';
+import { useReducedMotion, useSectionReveal } from '../lib/motion';
+import {
+  createSectionParallax,
+  pop,
+  prepareHeadingHit,
+  prepareRevealLines,
+  type RevealLinesHandle,
+} from '../lib/scroll';
 import { formatLocalTimeHHMM, generateTornPaperPolygon } from '../lib/tornPaper';
 
 gsap.registerPlugin(Draggable, ScrollTrigger);
@@ -64,7 +72,16 @@ function supportsFineDesktopDrag(): boolean {
 
 export function Mantras() {
   const sectionRef = useRef<HTMLElement>(null);
+  const headingDriftRef = useRef<HTMLDivElement>(null);
+  const headingHitRef = useRef<HTMLDivElement>(null);
+  const halftoneRef = useRef<HTMLDivElement>(null);
+  const tapeRef = useRef<HTMLDivElement>(null);
+  const taskbarRef = useRef<HTMLDivElement>(null);
   const stampRef = useRef<HTMLDivElement>(null);
+  const sparkleCyanRef = useRef<HTMLDivElement>(null);
+  const sparklePinkRef = useRef<HTMLDivElement>(null);
+  const barcodeRef = useRef<HTMLDivElement>(null);
+  const scrapRefs = useRef<Record<number, HTMLDivElement | null>>({});
   const windowElsRef = useRef<Record<number, HTMLElement | null>>({});
   const draggablesRef = useRef<Record<number, Draggable>>({});
   const topZRef = useRef(5);
@@ -121,111 +138,95 @@ export function Mantras() {
     [],
   );
 
-  // Entrance choreography (once, ScrollTrigger 'top 75%', 3-step hard cut 0.94 -> 1, Stamp last)
+  // Single scrubbed ScrollTrigger for halftone, tape, paper scraps, stamp, and marks
   useLayoutEffect(() => {
     const section = sectionRef.current;
     if (!section) {
       return;
     }
+    return createSectionParallax(
+      section,
+      [
+        { el: halftoneRef.current, speed: -0.35, name: 'mantras-halftone' },
+        { el: tapeRef.current, speed: -0.32, name: 'mantras-tape' },
+        { el: scrapRefs.current[1] ?? null, speed: 0.2, name: 'mantras-scrap-1' },
+        { el: scrapRefs.current[4] ?? null, speed: -0.2, name: 'mantras-scrap-4' },
+        { el: stampRef.current, speed: 0.55, name: 'mantras-stamp' },
+        { el: sparkleCyanRef.current, speed: 0.7, name: 'mantras-sparkle-cyan' },
+        { el: sparklePinkRef.current, speed: -0.6, name: 'mantras-sparkle-pink' },
+        { el: barcodeRef.current, speed: 0.35, name: 'mantras-barcode' },
+      ],
+      {
+        start: 'top bottom',
+        end: 'bottom top',
+        scrub: 0.4,
+        headingDrift: { el: headingDriftRef.current, dir: 1, px: 40 },
+      },
+    );
+  }, [reduced]);
 
+  useSectionReveal(sectionRef, (section) => {
     const targets = QUOTES.map((q) => windowElsRef.current[q.id]).filter(
       (el): el is HTMLElement => el !== null,
     );
+    const taskbarEl = taskbarRef.current;
     const stampEl = stampRef.current;
-    const allEls = [...targets, ...(stampEl ? [stampEl] : [])];
+    const allEls = [
+      ...(taskbarEl ? [taskbarEl] : []),
+      ...targets,
+      ...(stampEl ? [stampEl] : []),
+    ];
+    const quoteEls = Array.from(section.querySelectorAll<HTMLElement>('blockquote'));
+    const hitHandle = prepareHeadingHit(headingHitRef.current, 1);
+    let revealHandles: RevealLinesHandle[] = [];
 
-    if (allEls.length === 0) {
-      return;
-    }
-
-    let revealed = false;
-    let fallbackTimer: number | null = null;
-    let tl: gsap.core.Timeline | null = null;
-    let trigger: ScrollTrigger | null = null;
-
-    const finish = (instant: boolean) => {
-      if (revealed) {
-        return;
-      }
-      revealed = true;
+    const setFinal = () => {
       entranceDoneRef.current = true;
-      if (fallbackTimer !== null) {
-        window.clearTimeout(fallbackTimer);
-        fallbackTimer = null;
-      }
-      if (instant || prefersReducedMotionNow()) {
-        gsap.set(allEls, { opacity: 1, scale: 1, clearProps: 'willChange' });
-        return;
-      }
+      hitHandle?.finish();
+      revealHandles.forEach((h) => h.finish());
+      gsap.set(allEls, { opacity: 1, y: 0, scale: 1, clearProps: 'willChange' });
+    };
 
-      tl = gsap.timeline({
-        onComplete: () => {
+    return {
+      prepare: () => {
+        if (entranceDoneRef.current) return;
+        revealHandles = quoteEls
+          .map((el) => prepareRevealLines(el))
+          .filter((h): h is RevealLinesHandle => h !== null);
+        if (taskbarEl) gsap.set(taskbarEl, { opacity: 0, y: -40 });
+        gsap.set(targets, { opacity: 0, scale: 0.94 });
+        if (stampEl) gsap.set(stampEl, { opacity: 0, scale: 1.5 });
+      },
+      play: (tl) => {
+        if (entranceDoneRef.current) {
+          setFinal();
+          return;
+        }
+        entranceDoneRef.current = true;
+        if (taskbarEl) pop(taskbarEl, 'drop', { timeline: tl, position: 0 });
+        hitHandle?.play(tl, 0);
+        targets.forEach((el, idx) => {
+          const at = 0.16 + idx * 0.12;
+          tl.set(el, { opacity: 1, scale: 0.94 }, at)
+            .set(el, { scale: 0.97 }, at + 0.055)
+            .set(el, { scale: 1 }, at + 0.11);
+          const bq = el.querySelector<HTMLElement>('blockquote');
+          const bqHandle = revealHandles.find((h) => h.el === bq);
+          bqHandle?.play(tl, at + 0.08);
+        });
+        if (stampEl) {
+          pop(stampEl, 'stamp', { timeline: tl, position: 0.16 + targets.length * 0.12, duration: 0.14 });
+        }
+        tl.eventCallback('onComplete', () => {
           gsap.set(allEls, { clearProps: 'willChange' });
-        },
-      });
-
-      targets.forEach((el, idx) => {
-        const at = idx * 0.14;
-        tl!.set(el, { opacity: 1, scale: 0.94, willChange: 'transform, opacity' }, at)
-          .set(el, { scale: 0.97 }, at + 0.055)
-          .set(el, { scale: 1, clearProps: 'willChange' }, at + 0.11);
-      });
-
-      if (stampEl) {
-        const stampAt = targets.length * 0.14;
-        tl.set(stampEl, { opacity: 1, scale: 1.35, willChange: 'transform, opacity' }, stampAt).to(
-          stampEl,
-          {
-            scale: 1,
-            duration: 0.22,
-            ease: 'back.out(2)',
-            clearProps: 'willChange',
-          },
-          stampAt,
-        );
-      }
-    };
-
-    const rect = section.getBoundingClientRect();
-    const alreadyVisibleOrPast = rect.top <= window.innerHeight * 0.85;
-
-    if (prefersReducedMotionNow() || alreadyVisibleOrPast || entranceDoneRef.current) {
-      finish(true);
-      return;
-    }
-
-    gsap.set(targets, { opacity: 0, scale: 0.94 });
-    if (stampEl) {
-      gsap.set(stampEl, { opacity: 0, scale: 1.35 });
-    }
-
-    trigger = ScrollTrigger.create({
-      trigger: section,
-      start: 'top 75%',
-      once: true,
-      onEnter: () => finish(false),
-      onLeave: () => finish(true),
-      onEnterBack: () => finish(true),
-    });
-
-    const onHashJump = () => {
-      if (window.location.hash === '#mantras') {
-        finish(true);
-      }
-    };
-    window.addEventListener('hashchange', onHashJump);
-
-    fallbackTimer = window.setTimeout(() => {
-      finish(true);
-    }, MOTION_CONFIG.reveal.fallbackMs);
-
-    return () => {
-      window.removeEventListener('hashchange', onHashJump);
-      if (fallbackTimer !== null) {
-        window.clearTimeout(fallbackTimer);
-      }
-      trigger?.kill();
-      tl?.kill();
+        });
+      },
+      finishInstant: setFinal,
+      revert: () => {
+        revealHandles.forEach((h) => h.revert());
+      },
+      isHidden: () =>
+        targets.some((el) => parseFloat(getComputedStyle(el).opacity || '1') < 0.99),
     };
   }, [reduced]);
 
@@ -295,10 +296,11 @@ export function Mantras() {
       id="mantras"
       ref={sectionRef}
       aria-labelledby="mantras-heading"
-      className="relative w-full overflow-x-clip bg-deep py-14 sm:py-20 lg:py-24 scroll-mt-12"
+      className="relative w-full overflow-clip bg-deep py-14 sm:py-20 lg:py-24 scroll-mt-12"
     >
       {/* Static halftone dot patch in top-left corner */}
       <div
+        ref={halftoneRef}
         aria-hidden="true"
         className="halftone pointer-events-none absolute top-0 left-0 z-0 h-[240px] w-[280px] sm:h-[280px] sm:w-[420px] opacity-50"
         style={
@@ -311,19 +313,31 @@ export function Mantras() {
 
       {/* Diagonal hazard tape along top edge (-2deg static gradient) */}
       <div
+        ref={tapeRef}
         aria-hidden="true"
         className="hazard-tape pointer-events-none absolute top-2 -left-8 -right-8 z-[1] h-5 -rotate-2 border-y-2 border-ink"
       />
 
       <div className="relative z-10 mx-auto max-w-[1440px] px-5 pt-4 sm:px-8 lg:px-10">
         {/* Retro OS taskbar row */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-[3px] border-ink bg-ink px-4 py-2 text-paper">
-          <h2
-            id="mantras-heading"
-            className="font-mono text-xs sm:text-sm font-bold uppercase tracking-[0.12em] text-paper whitespace-nowrap"
+        <div
+          ref={taskbarRef}
+          className="flex flex-wrap items-center justify-between gap-3 border-[3px] border-ink bg-ink px-4 py-2 text-paper"
+        >
+          <HeadingHit
+            driftRef={headingDriftRef}
+            hitRef={headingHitRef}
+            blockClassName="bg-pink"
+            lineClassName="bg-cyan"
+            innerClassName="px-2 py-0.5"
           >
-            mantras
-          </h2>
+            <h2
+              id="mantras-heading"
+              className="font-mono text-xs sm:text-sm font-bold uppercase tracking-[0.12em] text-ink whitespace-nowrap"
+            >
+              mantras
+            </h2>
+          </HeadingHit>
 
           <div
             aria-label="Closed mantra windows"
@@ -387,6 +401,7 @@ export function Mantras() {
             </div>
 
             <div
+              ref={sparkleCyanRef}
               data-mantras-mark="sparkle-cyan"
               aria-hidden="true"
               className="pointer-events-none hidden md:inline-flex md:col-start-2 md:col-end-4 md:row-start-2 self-center justify-self-center text-cyan"
@@ -395,6 +410,7 @@ export function Mantras() {
             </div>
 
             <div
+              ref={sparklePinkRef}
               data-mantras-mark="sparkle-pink"
               aria-hidden="true"
               className="pointer-events-none hidden md:inline-flex md:col-start-10 md:col-end-12 md:row-start-3 self-center justify-self-center text-pink"
@@ -403,6 +419,7 @@ export function Mantras() {
             </div>
 
             <div
+              ref={barcodeRef}
               data-mantras-mark="barcode"
               aria-hidden="true"
               className="pointer-events-none hidden md:inline-flex md:col-start-1 md:col-end-6 md:row-start-4 self-center justify-self-start pl-2 text-paper-dim"
@@ -426,6 +443,9 @@ export function Mantras() {
                 >
                   {scrap && polygon ? (
                     <div
+                      ref={(el) => {
+                        scrapRefs.current[quote.id] = el;
+                      }}
                       aria-hidden="true"
                       data-window-scrap={quote.id}
                       className="pointer-events-none absolute z-0 bg-[#DED7C8]"

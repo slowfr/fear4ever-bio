@@ -43,6 +43,15 @@ export function formatPhotoCaption(input: CaptionInput): string {
   return parts.join('  ');
 }
 
+export function formatPhotoSpecs(input: Omit<CaptionInput, 'date'>): string {
+  return formatPhotoCaption({
+    focalMm: input.focalMm,
+    aperture: input.aperture,
+    exposureTime: input.exposureTime,
+    iso: input.iso,
+  });
+}
+
 export function getGalleryCameraStamp(
   photos: ReadonlyArray<{ camera?: string | null }>,
 ): string | null {
@@ -83,3 +92,68 @@ export function resolveSwipeDirection(
   }
   return deltaX < 0 ? 1 : -1;
 }
+
+export const GALLERY_FEATURED_LIMIT = 7;
+export const LIBRARY_PAGE_SIZE = 24;
+
+export type LibraryOrientation = 'all' | 'landscape' | 'portrait';
+
+export interface LibraryPhotoMeta {
+  width?: number;
+  height?: number;
+  camera?: string | null;
+}
+
+export function getPhotoOrientation(photo: LibraryPhotoMeta): 'landscape' | 'portrait' {
+  const w = photo.width || 1;
+  const h = photo.height || 1;
+  return h > w ? 'portrait' : 'landscape';
+}
+
+export function pickFeaturedPhotos<T>(
+  photos: readonly T[],
+  limit = GALLERY_FEATURED_LIMIT,
+): T[] {
+  if (limit <= 0) return [];
+  return photos.slice(0, limit);
+}
+
+export function listUniqueCameras(
+  photos: ReadonlyArray<{ camera?: string | null }>,
+): string[] {
+  const seen = new Set<string>();
+  const cameras: string[] = [];
+  for (const photo of photos) {
+    const model = typeof photo.camera === 'string' ? photo.camera.trim() : '';
+    if (!model) continue;
+    const key = model.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      cameras.push(model);
+    }
+  }
+  return cameras;
+}
+
+export function filterLibraryPhotos<T extends LibraryPhotoMeta>(
+  photos: readonly T[],
+  filters: { orientation: LibraryOrientation; camera: string },
+): T[] {
+  const cameraFilter = filters.camera.trim().toLowerCase();
+  return photos.filter((photo) => {
+    if (filters.orientation !== 'all' && getPhotoOrientation(photo) !== filters.orientation) {
+      return false;
+    }
+    if (cameraFilter && cameraFilter !== 'all') {
+      const model = typeof photo.camera === 'string' ? photo.camera.trim().toLowerCase() : '';
+      if (model !== cameraFilter) return false;
+    }
+    return true;
+  });
+}
+
+export function isLibraryHash(hash: string): boolean {
+  const normalized = hash.trim().toLowerCase();
+  return normalized === '#library' || normalized.startsWith('#library?');
+}
+

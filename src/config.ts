@@ -6,6 +6,7 @@ const isDev =
   typeof import.meta !== 'undefined' && import.meta.env ? Boolean(import.meta.env.DEV) : false;
 
 export const SITE_URL = envSiteUrl || (isDev ? 'https://example.github.io/' : '');
+export const HERO_PHOTO_ID = '34305';
 export const CONTACT_EMAIL = 'fearfourever@emailthing.xyz';
 export const LANYARD_USER_ID = '805446922901913641';
 export const SPOTIFY_PLAYLIST_URL =

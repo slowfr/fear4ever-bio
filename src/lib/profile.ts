@@ -39,6 +39,17 @@ export function formatTemperature(c: number, unit: TempUnit): string {
   return `${Math.round(val)}°`;
 }
 
+export function kmhToMph(kmh: number): number {
+  return kmh * 0.6213711922;
+}
+
+export function formatWindSpeed(kmh: number, unit: TempUnit): string {
+  if (unit === 'F') {
+    return `${Math.round(kmhToMph(kmh))} mph`;
+  }
+  return `${Math.round(kmh)} km/h`;
+}
+
 export function mapWeatherCode(code: number): string {
   if (!Number.isFinite(code)) return 'unknown';
   switch (code) {

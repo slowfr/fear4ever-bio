@@ -19,13 +19,25 @@ const EQUALIZER_BARS = [
   { duration: '0.64s', delay: '-0.28s' },
   { duration: '0.41s', delay: '-0.05s' },
   { duration: '0.56s', delay: '-0.19s' },
+  { duration: '0.45s', delay: '-0.34s' },
+  { duration: '0.61s', delay: '-0.09s' },
+  { duration: '0.52s', delay: '-0.23s' },
+  { duration: '0.43s', delay: '-0.38s' },
+  { duration: '0.59s', delay: '-0.16s' },
+  { duration: '0.47s', delay: '-0.31s' },
+  { duration: '0.66s', delay: '-0.04s' },
+  { duration: '0.51s', delay: '-0.21s' },
 ] as const;
+
+const PROGRESS_SEGMENTS = 24;
 
 export function PresenceCard({ heroVisible, className = '' }: PresenceCardProps) {
   const [state, setState] = useState<FetchState>('loading');
   const [presence, setPresence] = useState<FormattedPresence | null>(null);
   const [brokenAvatarUrl, setBrokenAvatarUrl] = useState<string | null>(null);
   const [brokenArtUrl, setBrokenArtUrl] = useState<string | null>(null);
+  const [fetchedAtMs, setFetchedAtMs] = useState<number>(() => Date.now());
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const reduced = useReducedMotion();
 
   useEffect(() => {
@@ -56,7 +68,10 @@ export function PresenceCard({ heroVisible, className = '' }: PresenceCardProps)
         if (!active) {
           return;
         }
-        setPresence(formatLanyardPresence(json.data));
+        const ts = Date.now();
+        setPresence(formatLanyardPresence(json.data, ts));
+        setFetchedAtMs(ts);
+        setNowMs(ts);
         setState('ready');
       } catch (err) {
         if ((err as { name?: string })?.name === 'AbortError') {
@@ -104,6 +119,19 @@ export function PresenceCard({ heroVisible, className = '' }: PresenceCardProps)
     };
   }, [heroVisible]);
 
+  // Advance Spotify segment progress once per second while hero is visible
+  const isSpotifyActive = presence?.activityBlock.kind === 'spotify' && Boolean(presence.activityBlock.progress);
+  useEffect(() => {
+    if (!heroVisible || !isSpotifyActive || reduced) return;
+    setNowMs(Date.now());
+    const id = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        setNowMs(Date.now());
+      }
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [heroVisible, isSpotifyActive, reduced]);
+
   if (state === 'failed') {
     return null;
   }
@@ -122,9 +150,29 @@ export function PresenceCard({ heroVisible, className = '' }: PresenceCardProps)
     if (block.kind === 'spotify') {
       const artAvailable = Boolean(block.albumArtUrl) && brokenArtUrl !== block.albumArtUrl;
 
+      const progressRatio = block.progress
+        ? Math.max(
+            0,
+            Math.min(
+              1,
+              (block.progress.elapsedMs + (reduced ? 0 : Math.max(0, nowMs - fetchedAtMs))) /
+                Math.max(1, block.progress.durationMs),
+            ),
+          )
+        : 0;
+      const filledSegments = block.progress
+        ? Math.min(PROGRESS_SEGMENTS, Math.max(1, Math.round(progressRatio * PROGRESS_SEGMENTS)))
+        : 0;
+
       const inner = (
-        <div className="p-4">
-          <div className="flex items-center gap-3.5 min-w-0">
+        <div className="relative overflow-hidden p-4">
+          <div
+            aria-hidden="true"
+            data-presence-halftone=""
+            className="halftone presence-halftone-drift pointer-events-none absolute -inset-4 z-0 opacity-20"
+            style={{ '--halftone-color': '#FF2D87', '--halftone-size': '12px' } as React.CSSProperties}
+          />
+          <div className="relative z-10 flex items-center gap-3.5 min-w-0">
             <div className="h-[72px] w-[72px] shrink-0 bg-ink border-[3px] border-ink overflow-hidden">
               {artAvailable && block.albumArtUrl ? (
                 <img
@@ -150,6 +198,7 @@ export function PresenceCard({ heroVisible, className = '' }: PresenceCardProps)
                 </span>
                 <span
                   aria-hidden="true"
+                  data-presence-eq=""
                   className="inline-flex h-3 items-end gap-[2px]"
                 >
                   {EQUALIZER_BARS.map((bar, idx) => (
@@ -159,7 +208,7 @@ export function PresenceCard({ heroVisible, className = '' }: PresenceCardProps)
                         animationDuration: bar.duration,
                         animationDelay: bar.delay,
                       }}
-                      className="presence-eq-bar block h-3 w-[3px] bg-cyan"
+                      className="presence-eq-bar block h-3 w-[2px] bg-cyan"
                     />
                   ))}
                 </span>
@@ -177,24 +226,19 @@ export function PresenceCard({ heroVisible, className = '' }: PresenceCardProps)
           {block.progress && (
             <div
               aria-hidden="true"
-              className="mt-3 h-1 w-full bg-ink overflow-hidden"
+              data-presence-segments={PROGRESS_SEGMENTS}
+              className="relative z-10 mt-3 grid h-2 w-full gap-[2px]"
+              style={{ gridTemplateColumns: `repeat(${PROGRESS_SEGMENTS}, minmax(0, 1fr))` }}
             >
-              {reduced ? (
-                <div
-                  key={block.progressKey}
-                  style={{ transform: `scaleX(${block.progress.progress})` }}
-                  className="h-full w-full origin-left bg-pink"
+              {Array.from({ length: PROGRESS_SEGMENTS }, (_, segIdx) => (
+                <span
+                  key={segIdx}
+                  data-segment-active={segIdx < filledSegments ? 'true' : 'false'}
+                  className={`block h-full w-full ${
+                    segIdx < filledSegments ? 'bg-pink' : 'bg-paper/15'
+                  }`}
                 />
-              ) : (
-                <div
-                  key={block.progressKey}
-                  style={{
-                    animationDuration: `${block.progress.durationMs}ms`,
-                    animationDelay: `${-block.progress.elapsedMs}ms`,
-                  }}
-                  className="spotify-progress-bar h-full w-full bg-pink"
-                />
-              )}
+              ))}
             </div>
           )}
         </div>

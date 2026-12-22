@@ -7,7 +7,9 @@ import {
   computeMoonPhase,
   formatTemperature,
   formatWallClockLabel,
+  formatWindSpeed,
   isWeatherFresh,
+  kmhToMph,
   mapWeatherCode,
   parseWeatherResponse,
   WEATHER_FRESH_MS,
@@ -57,6 +59,9 @@ test('unit conversions and wall-clock formatting work accurately', () => {
   assert.equal(celsiusToFahrenheit(100), 212);
   assert.equal(formatTemperature(12.4, 'C'), '12°');
   assert.equal(formatTemperature(0, 'F'), '32°');
+  assert.ok(Math.abs(kmhToMph(100) - 62.137) < 0.01);
+  assert.equal(formatWindSpeed(14.2, 'C'), '14 km/h');
+  assert.equal(formatWindSpeed(16.09, 'F'), '10 mph');
   assert.equal(formatWallClockLabel('2026-12-21T07:45', '24h'), '07:45');
   assert.equal(formatWallClockLabel('2026-12-21T07:45', '12h'), '7:45 AM');
   assert.equal(formatWallClockLabel('2026-12-21T16:30', '12h'), '4:30 PM');

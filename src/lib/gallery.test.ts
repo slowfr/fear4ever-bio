@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  filterLibraryPhotos,
   formatPhotoCaption,
   formatShutterSpeed,
   getGalleryCameraStamp,
+  isLibraryHash,
+  listUniqueCameras,
   pickAdjacentIndex,
+  pickFeaturedPhotos,
   resolveSwipeDirection,
 } from './gallery.ts';
 
@@ -85,4 +89,38 @@ test('pickAdjacentIndex and resolveSwipeDirection handle wrap-around and swipe t
   assert.equal(resolveSwipeDirection(80, -10, 48), -1);
   assert.equal(resolveSwipeDirection(-30, 0, 48), 0);
   assert.equal(resolveSwipeDirection(-60, 70, 48), 0);
+});
+
+test('pickFeaturedPhotos caps photos without mutating input', () => {
+  const input = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+  assert.deepEqual(pickFeaturedPhotos(input, 7), [1, 2, 3, 4, 5, 6, 7]);
+  assert.deepEqual(pickFeaturedPhotos(input, 0), []);
+  assert.equal(input.length, 9);
+});
+
+test('listUniqueCameras and filterLibraryPhotos filter by orientation and camera', () => {
+  const sample = [
+    { id: '1', width: 4000, height: 3000, camera: 'Pixel 7 Pro' },
+    { id: '2', width: 3000, height: 4000, camera: 'pixel 7 pro' },
+    { id: '3', width: 1600, height: 1200, camera: 'Canon AE-1' },
+    { id: '4', width: 1000, height: 1500, camera: null },
+  ];
+  assert.deepEqual(listUniqueCameras(sample), ['Pixel 7 Pro', 'Canon AE-1']);
+  assert.deepEqual(
+    filterLibraryPhotos(sample, { orientation: 'portrait', camera: 'all' }).map((p) => p.id),
+    ['2', '4'],
+  );
+  assert.deepEqual(
+    filterLibraryPhotos(sample, { orientation: 'landscape', camera: 'Canon AE-1' }).map(
+      (p) => p.id,
+    ),
+    ['3'],
+  );
+});
+
+test('isLibraryHash detects #library route hashes cleanly', () => {
+  assert.equal(isLibraryHash('#library'), true);
+  assert.equal(isLibraryHash('#LIBRARY'), true);
+  assert.equal(isLibraryHash('#gallery'), false);
+  assert.equal(isLibraryHash(''), false);
 });

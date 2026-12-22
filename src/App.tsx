@@ -1,17 +1,58 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Header } from './components/Header';
 import { Marquee } from './components/Marquee';
-import { initSmoothScroll } from './lib/motion';
+import { isLibraryHash } from './lib/gallery';
+import { initSmoothScroll, scrollToHash } from './lib/motion';
+import { initScrollRefresh } from './lib/scroll';
 import { Hero } from './sections/Hero';
+import { PhotoLibrary } from './sections/PhotoLibrary';
 import { CONTENT_SECTIONS } from './sections';
 
 const MARQUEE_WORDS = ['VIX2POWERED', 'SLOWFRAMES', 'CODING', 'GAMING', 'MUSIC', 'PHOTOS'];
 
 export default function App() {
+  const [isLibrary, setIsLibrary] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? isLibraryHash(window.location.hash) : false,
+  );
+  const returnToGalleryRef = useRef(false);
+
   useEffect(() => {
-    const cleanup = initSmoothScroll();
-    return cleanup;
+    const onHashChange = () => {
+      const nextIsLibrary = isLibraryHash(window.location.hash);
+      setIsLibrary(nextIsLibrary);
+      if (nextIsLibrary) {
+        window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+      }
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
+
+  useEffect(() => {
+    if (isLibrary) return;
+    const cleanupScroll = initSmoothScroll();
+    const cleanupRefresh = initScrollRefresh();
+    if (returnToGalleryRef.current) {
+      returnToGalleryRef.current = false;
+      window.requestAnimationFrame(() => {
+        scrollToHash('#gallery');
+      });
+    }
+    return () => {
+      cleanupRefresh();
+      cleanupScroll();
+    };
+  }, [isLibrary]);
+
+  const handleBackFromLibrary = useCallback(() => {
+    returnToGalleryRef.current = true;
+    window.history.pushState(null, '', '#gallery');
+    setIsLibrary(false);
+  }, []);
+
+  if (isLibrary) {
+    return <PhotoLibrary onBack={handleBackFromLibrary} />;
+  }
 
   return (
     <div className="min-h-screen bg-ink text-paper overflow-x-clip">

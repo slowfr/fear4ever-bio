@@ -66,7 +66,7 @@ export function Header() {
         <a
           href="#hero"
           onClick={(e) => handleNavClick(e, '#hero')}
-          className="nav-link-underline py-1 font-mono text-xs sm:text-sm font-bold uppercase tracking-[0.06em] text-paper whitespace-nowrap shrink-0 hover:text-cyan transition-colors"
+          className="nav-link-underline inline-flex min-h-[44px] items-center font-mono text-xs sm:text-sm font-bold uppercase tracking-[0.06em] text-paper whitespace-nowrap shrink-0 hover:text-cyan transition-colors"
         >
           VIX2POWERED
         </a>
@@ -83,7 +83,7 @@ export function Header() {
                 href={link.href}
                 onClick={(e) => handleNavClick(e, link.href)}
                 aria-current={isActive ? 'true' : undefined}
-                className={`nav-link-underline whitespace-nowrap shrink-0 py-1 transition-colors ${
+                className={`nav-link-underline inline-flex min-h-[44px] items-center whitespace-nowrap shrink-0 transition-colors ${
                   isActive
                     ? 'text-cyan'
                     : 'text-paper-dim hover:text-paper'

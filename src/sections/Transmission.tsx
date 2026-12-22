@@ -1,9 +1,17 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Annotation, Burst, Stamp } from '../components/marks';
+import { Burst, Stamp } from '../components/marks';
 import { CONTACT_EMAIL, SOCIALS, SUBMISSIONS_API_URL } from '../config';
-import { prefersReducedMotionNow } from '../lib/motion';
+import { HeadingHit } from '../components/HeadingHit';
+import { useSectionReveal } from '../lib/motion';
+import {
+  createSectionParallax,
+  pop,
+  prepareHeadingHit,
+  prepareRevealLines,
+  type RevealLinesHandle,
+} from '../lib/scroll';
 import {
   buildSubmissionPayload,
   INITIAL_FORM_VALUES,
@@ -24,6 +32,13 @@ const TABS: Array<{ id: SubmissionKind; label: string }> = [
 
 export function Transmission() {
   const sectionRef = useRef<HTMLElement | null>(null);
+  const headingDriftRef = useRef<HTMLDivElement | null>(null);
+  const headingHitRef = useRef<HTMLDivElement | null>(null);
+  const gridRef = useRef<HTMLDivElement | null>(null);
+  const burstMarkRef = useRef<HTMLDivElement | null>(null);
+  const stampMarkRef = useRef<HTMLDivElement | null>(null);
+  const tapeMarkRef = useRef<HTMLDivElement | null>(null);
+  const asideRef = useRef<HTMLElement | null>(null);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const copyTimersRef = useRef<{ discord?: number; email?: number }>({});
   const gridPatternId = useId();
@@ -47,108 +62,81 @@ export function Transmission() {
     };
   }, []);
 
+  // Single scrubbed ScrollTrigger for cutting-mat grid, decorative marks, and heading drift
   useLayoutEffect(() => {
     const root = sectionRef.current;
     if (!root) return;
-
-    const heading = root.querySelector<HTMLElement>('[data-transmission-heading]');
-    const bubble = root.querySelector<HTMLElement>('[data-transmission-bubble]');
-    const stickers = Array.from(
-      root.querySelectorAll<HTMLElement>('[data-transmission-sticker]'),
+    return createSectionParallax(
+      root,
+      [
+        { el: gridRef.current, speed: -0.35, name: 'transmission-grid' },
+        { el: burstMarkRef.current, speed: 0.5, name: 'transmission-burst' },
+        { el: stampMarkRef.current, speed: 0.7, name: 'transmission-stamp' },
+      ],
+      {
+        start: 'top bottom',
+        end: 'bottom bottom',
+        scrub: 0.4,
+        headingDrift: { el: headingDriftRef.current, dir: -1, px: 40 },
+      },
     );
-    const allTargets = [heading, bubble, ...stickers].filter(Boolean) as HTMLElement[];
-
-    const setFinal = () => {
-      gsap.set(allTargets, {
-        opacity: 1,
-        x: 0,
-        y: 0,
-        scale: 1,
-        clearProps: 'willChange',
-      });
-    };
-
-    if (prefersReducedMotionNow()) {
-      setFinal();
-      return;
-    }
-
-    const rect = root.getBoundingClientRect();
-    const alreadyInOrPast = rect.top <= window.innerHeight * 0.88;
-    const isHashTarget = window.location.hash === '#transmission';
-    if (alreadyInOrPast || isHashTarget) {
-      setFinal();
-      return;
-    }
-
-    if (heading) {
-      gsap.set(heading, { opacity: 0, x: -24, willChange: 'transform, opacity' });
-    }
-    if (bubble) {
-      gsap.set(bubble, { opacity: 0, scale: 0.94, willChange: 'transform, opacity' });
-    }
-    if (stickers.length > 0) {
-      gsap.set(stickers, { opacity: 0, scale: 0.84, willChange: 'transform, opacity' });
-    }
-
-    let revealed = false;
-    let tl: gsap.core.Timeline | null = null;
-    let fallbackTimer: number | null = null;
-
-    const reveal = (instant: boolean) => {
-      if (revealed) return;
-      revealed = true;
-      if (fallbackTimer !== null) {
-        window.clearTimeout(fallbackTimer);
-        fallbackTimer = null;
-      }
-      if (instant) {
-        setFinal();
-        return;
-      }
-
-      tl = gsap.timeline({
-        onComplete: () => {
-          gsap.set(allTargets, { clearProps: 'willChange' });
-        },
-      });
-
-      if (heading) {
-        tl.to(heading, { opacity: 1, x: 0, duration: 0.42, ease: 'expo.out' }, 0);
-      }
-      if (bubble) {
-        tl.to(bubble, { opacity: 1, scale: 1, duration: 0.45, ease: 'back.out(1.6)' }, 0.14);
-      }
-      if (stickers.length > 0) {
-        tl.to(
-          stickers,
-          { opacity: 1, scale: 1, duration: 0.28, stagger: 0.08, ease: 'back.out(1.6)' },
-          0.38,
-        );
-      }
-    };
-
-    const trigger = ScrollTrigger.create({
-      trigger: root,
-      start: 'top 78%',
-      once: true,
-      onEnter: () => reveal(false),
-      onLeave: () => reveal(true),
-      onEnterBack: () => reveal(true),
-    });
-
-    fallbackTimer = window.setTimeout(() => {
-      reveal(true);
-    }, 1500);
-
-    return () => {
-      if (fallbackTimer !== null) {
-        window.clearTimeout(fallbackTimer);
-      }
-      trigger.kill();
-      tl?.kill();
-    };
   }, []);
+
+  useSectionReveal(sectionRef, (root) => {
+    const sideHeading = root.querySelector<HTMLElement>('[data-transmission-side-heading]');
+    const bubble = root.querySelector<HTMLElement>('[data-transmission-bubble]');
+    const aside = asideRef.current;
+    const burstMark = burstMarkRef.current;
+    const stampMark = stampMarkRef.current;
+    const tapeMark = tapeMarkRef.current;
+    const allPopTargets = [bubble, aside, burstMark, stampMark, tapeMark].filter(
+      (el): el is HTMLElement => el !== null,
+    );
+    const hitHandle = prepareHeadingHit(headingHitRef.current, -1);
+    let revealHandles: RevealLinesHandle[] = [];
+
+    return {
+      prepare: () => {
+        revealHandles = sideHeading
+          ? [prepareRevealLines(sideHeading)].filter((h): h is RevealLinesHandle => h !== null)
+          : [];
+        if (bubble) gsap.set(bubble, { opacity: 0, y: 60 });
+        if (aside) gsap.set(aside, { opacity: 0, x: 44 });
+        if (burstMark) gsap.set(burstMark, { opacity: 0, x: -44 });
+        if (stampMark) gsap.set(stampMark, { opacity: 0, scale: 1.5 });
+        if (tapeMark) gsap.set(tapeMark, { opacity: 1, scaleX: 0, transformOrigin: 'left' });
+      },
+      play: (tl) => {
+        hitHandle?.play(tl, 0);
+        if (bubble) pop(bubble, 'rise', { timeline: tl, position: 0.16 });
+        if (aside) pop(aside, 'slideRight', { timeline: tl, position: 0.24 });
+        revealHandles.forEach((h) => h.play(tl, 0.3));
+        if (tapeMark) pop(tapeMark, 'wipe', { timeline: tl, position: 0.28 });
+        if (burstMark) pop(burstMark, 'slideLeft', { timeline: tl, position: 0.36 });
+        if (stampMark) pop(stampMark, 'stamp', { timeline: tl, position: 0.44, duration: 0.14 });
+        tl.eventCallback('onComplete', () => {
+          gsap.set(allPopTargets, { clearProps: 'willChange' });
+        });
+      },
+      finishInstant: () => {
+        hitHandle?.finish();
+        revealHandles.forEach((h) => h.finish());
+        gsap.set(allPopTargets, {
+          opacity: 1,
+          x: 0,
+          y: 0,
+          scale: 1,
+          scaleX: 1,
+          clearProps: 'willChange',
+        });
+      },
+      revert: () => {
+        revealHandles.forEach((h) => h.revert());
+      },
+      isHidden: () =>
+        allPopTargets.some((el) => parseFloat(getComputedStyle(el).opacity || '1') < 0.99),
+    };
+  });
 
   const updateField = <K extends keyof SubmissionFormValues>(
     field: K,
@@ -262,53 +250,78 @@ export function Transmission() {
       id="transmission"
       ref={sectionRef}
       aria-labelledby="transmission-heading"
-      className="relative overflow-x-clip bg-paper px-4 py-16 text-ink sm:px-8 lg:px-12 lg:py-24"
+      className="relative overflow-clip scroll-mt-12 bg-paper pb-16 pt-0 text-ink lg:pb-24"
     >
-      {/* Static 32px cutting-mat grid via SVG pattern (zero CSS gradients) */}
-      <svg
+      {/* Static 6px flat checkerboard accent strip */}
+      <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full"
-        xmlns="http://www.w3.org/2000/svg"
+        data-transmission-checkerboard=""
+        className="checkerboard h-[6px] w-full"
+        style={{ '--checker-size': '3px', '--checker-a': '#0A0A0F', '--checker-b': '#FF2D87' } as React.CSSProperties}
+      />
+      {/* Static 32px cutting-mat grid via SVG pattern (oversized vertically for parallax travel) */}
+      <div
+        ref={gridRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 -top-24 -bottom-24"
       >
-        <defs>
-          <pattern id={gridPatternId} width="32" height="32" patternUnits="userSpaceOnUse">
-            <path
-              d="M 32 0 L 0 0 0 32"
-              fill="none"
-              stroke="rgba(10, 10, 15, 0.08)"
-              strokeWidth="1"
-            />
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill={`url(#${gridPatternId})`} />
-      </svg>
+        <svg
+          className="h-full w-full"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <pattern id={gridPatternId} width="32" height="32" patternUnits="userSpaceOnUse">
+              <path
+                d="M 32 0 L 0 0 0 32"
+                fill="none"
+                stroke="rgba(10, 10, 15, 0.08)"
+                strokeWidth="1"
+              />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill={`url(#${gridPatternId})`} />
+        </svg>
+      </div>
 
-      <div className="relative z-10 mx-auto max-w-[1344px]">
+      <div className="relative z-10 mx-auto max-w-[1344px] px-4 pt-16 sm:px-8 lg:px-12 lg:pt-24">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-6 lg:mb-12">
-          <h2
-            id="transmission-heading"
-            data-transmission-heading=""
-            className="hud-display text-left text-[clamp(3.2rem,12vw,9.5rem)] text-ink"
+          <HeadingHit
+            driftRef={headingDriftRef}
+            hitRef={headingHitRef}
+            blockClassName="bg-pink"
+            lineClassName="bg-ink"
           >
-            TRANSMISSION
-          </h2>
+            <h2
+              id="transmission-heading"
+              data-transmission-heading=""
+              className="hud-display text-left text-[clamp(3.2rem,12vw,9.5rem)] text-ink"
+            >
+              TRANSMISSION
+            </h2>
+          </HeadingHit>
 
           <div className="hidden items-center gap-6 pb-2 lg:flex">
-            <span
+            <div
+              ref={burstMarkRef}
               aria-hidden="true"
               data-transmission-mark="burst"
               data-transmission-sticker=""
-              className="pointer-events-none inline-flex rotate-[-5deg] text-pink"
+              className="pointer-events-none inline-flex text-pink"
             >
-              <Burst size={30} />
-            </span>
+              <div className="rotate-[-5deg]">
+                <Burst size={30} />
+              </div>
+            </div>
             <div
+              ref={stampMarkRef}
               aria-hidden="true"
               data-transmission-mark="stamp"
               data-transmission-sticker=""
-              className="pointer-events-none rotate-[6deg] text-purple"
+              className="pointer-events-none text-purple"
             >
-              <Stamp text="OPEN LINE • ANON • DROP A NOTE • " size={96} />
+              <div className="rotate-[6deg]">
+                <Stamp text="OPEN LINE • ANON • DROP A NOTE • " size={96} />
+              </div>
             </div>
           </div>
         </div>
@@ -337,7 +350,7 @@ export function Transmission() {
                     tabIndex={selected ? 0 : -1}
                     onClick={() => selectTab(tab.id)}
                     onKeyDown={(e) => handleTabKeyDown(e, index)}
-                    className={`border-[3px] border-ink px-4 py-2 font-sans text-[14px] font-semibold uppercase tracking-[0.02em] cursor-pointer focus-visible:outline-3 focus-visible:outline-cyan focus-visible:outline-offset-2 ${
+                    className={`min-h-[44px] border-[3px] border-ink px-4 py-2 font-sans text-[14px] font-semibold uppercase tracking-[0.02em] cursor-pointer focus-visible:outline-3 focus-visible:outline-cyan focus-visible:outline-offset-2 ${
                       selected
                         ? 'bg-ink text-paper'
                         : 'bg-paper text-ink hover:bg-pink hover:text-ink'
@@ -357,11 +370,14 @@ export function Transmission() {
             >
               {/* Static tape strip pinned to top edge of bubble */}
               <div
+                ref={tapeMarkRef}
                 aria-hidden="true"
                 data-transmission-mark="tape"
                 data-transmission-sticker=""
-                className="transmission-tape pointer-events-none absolute -top-3 left-8 z-20 h-6 w-24 rotate-[-3deg] border border-ink/25"
-              />
+                className="pointer-events-none absolute -top-3 right-8 z-20"
+              >
+                <div className="transmission-tape h-6 w-24 rotate-[-3deg] border border-ink/25" />
+              </div>
 
               {/* Upright speech bubble with 3px ink border */}
               <div className="relative border-[3px] border-ink bg-paper p-5 sm:p-7">
@@ -551,38 +567,17 @@ export function Transmission() {
                   </div>
                 )}
 
-                {/* Bottom row: annotation + send sticker button */}
+                {/* Bottom row: note hint + send sticker button */}
                 <div className="mt-6 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div
-                    data-transmission-mark="annotation"
-                    className="pointer-events-none flex items-center text-ink"
-                  >
-                    <span className="inline-flex sm:hidden">
-                      <Annotation
-                        text="goes straight to my Discord"
-                        arrow
-                        arrowSide="right"
-                        arrowAngle={90}
-                        arrowLength={26}
-                        rotation={-3}
-                      />
-                    </span>
-                    <span className="hidden sm:inline-flex">
-                      <Annotation
-                        text="goes straight to my Discord"
-                        arrow
-                        arrowSide="right"
-                        arrowLength={34}
-                        rotation={-3}
-                      />
-                    </span>
-                  </div>
+                  <p className="font-mono text-[13px] font-medium text-ink/80">
+                    goes straight to my Discord
+                  </p>
 
                   <button
                     type="submit"
                     disabled={isSubmitting}
                     data-transmission-send=""
-                    className="inline-flex items-center gap-2 border-[3px] border-ink bg-pink px-5 py-2.5 font-sans text-[15px] font-semibold uppercase tracking-[0.02em] text-ink transition-transform duration-100 hover:-translate-y-[2px] active:translate-y-[2px] disabled:cursor-not-allowed disabled:opacity-70 cursor-pointer focus-visible:outline-3 focus-visible:outline-cyan focus-visible:outline-offset-3"
+                    className="inline-flex min-h-[44px] items-center gap-2 border-[3px] border-ink bg-pink px-5 py-2.5 font-sans text-[15px] font-semibold uppercase tracking-[0.02em] text-ink transition-transform duration-100 hover:-translate-y-[2px] active:translate-y-[2px] disabled:cursor-not-allowed disabled:opacity-70 cursor-pointer focus-visible:outline-3 focus-visible:outline-cyan focus-visible:outline-offset-3"
                   >
                     <Burst size={18} />
                     <span>{isSubmitting ? 'sending' : 'send'}</span>
@@ -619,28 +614,16 @@ export function Transmission() {
                   )}
                 </div>
               </div>
-
-              {/* Static triangular speech bubble tail aligned flush with bottom border */}
-              <svg
-                aria-hidden="true"
-                width="36"
-                height="24"
-                viewBox="0 0 36 24"
-                fill="none"
-                className="relative -mt-[3px] ml-10 block"
-              >
-                <path d="M2 0 L18 21 L34 0" fill="#F4F1EA" />
-                <path d="M2 0 L18 21 L34 0" stroke="#0A0A0F" strokeWidth="3" />
-              </svg>
             </form>
           </div>
 
           {/* Right column: contact sticker */}
           <aside
+            ref={asideRef}
             aria-label="Direct links"
             className="border-[3px] border-ink bg-ink p-6 text-paper lg:col-span-4 lg:mt-[54px]"
           >
-            <h3 className="hud-display mb-5 text-[2.2rem] text-paper">FIND ME</h3>
+            <h3 data-transmission-side-heading="" className="hud-display mb-5 text-[2.2rem] text-paper">FIND ME</h3>
 
             <ul className="space-y-4 font-sans text-[15px] font-medium">
               <li className="flex items-center justify-between gap-3 border-b border-paper/20 pb-3">
@@ -648,7 +631,7 @@ export function Transmission() {
                   href={SOCIALS.instagram}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-paper underline underline-offset-4 hover:text-pink focus-visible:outline-3 focus-visible:outline-cyan focus-visible:outline-offset-2"
+                  className="inline-flex min-h-[44px] items-center text-paper underline underline-offset-4 hover:text-pink focus-visible:outline-3 focus-visible:outline-cyan focus-visible:outline-offset-2"
                 >
                   Instagram
                 </a>
@@ -660,7 +643,7 @@ export function Transmission() {
                   href={SOCIALS.tiktok}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-paper underline underline-offset-4 hover:text-pink focus-visible:outline-3 focus-visible:outline-cyan focus-visible:outline-offset-2"
+                  className="inline-flex min-h-[44px] items-center text-paper underline underline-offset-4 hover:text-pink focus-visible:outline-3 focus-visible:outline-cyan focus-visible:outline-offset-2"
                 >
                   TikTok
                 </a>
@@ -672,7 +655,7 @@ export function Transmission() {
                   href={SOCIALS.discordServer}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-paper underline underline-offset-4 hover:text-cyan focus-visible:outline-3 focus-visible:outline-cyan focus-visible:outline-offset-2"
+                  className="inline-flex min-h-[44px] items-center text-paper underline underline-offset-4 hover:text-cyan focus-visible:outline-3 focus-visible:outline-cyan focus-visible:outline-offset-2"
                 >
                   Discord server
                 </a>
@@ -686,7 +669,7 @@ export function Transmission() {
                   onClick={() => handleCopy(SOCIALS.discordHandle, 'discord')}
                   aria-label={`Copy Discord handle ${SOCIALS.discordHandle}`}
                   data-copy-discord=""
-                  className="border-2 border-paper bg-ink px-2.5 py-1 font-mono text-[13px] font-medium text-paper hover:border-cyan hover:text-cyan cursor-pointer focus-visible:outline-3 focus-visible:outline-cyan focus-visible:outline-offset-2"
+                  className="min-h-[44px] border-2 border-paper bg-ink px-3 py-1 font-mono text-[13px] font-medium text-paper hover:border-cyan hover:text-cyan cursor-pointer focus-visible:outline-3 focus-visible:outline-cyan focus-visible:outline-offset-2"
                 >
                   {discordCopied ? 'copied' : SOCIALS.discordHandle}
                 </button>
@@ -695,7 +678,7 @@ export function Transmission() {
               <li className="flex flex-wrap items-center justify-between gap-2 pt-1">
                 <a
                   href={`mailto:${CONTACT_EMAIL}`}
-                  className="break-all text-paper underline underline-offset-4 hover:text-pink focus-visible:outline-3 focus-visible:outline-cyan focus-visible:outline-offset-2"
+                  className="inline-flex min-h-[44px] items-center break-all text-paper underline underline-offset-4 hover:text-pink focus-visible:outline-3 focus-visible:outline-cyan focus-visible:outline-offset-2"
                 >
                   {CONTACT_EMAIL}
                 </a>
@@ -704,7 +687,7 @@ export function Transmission() {
                   onClick={() => handleCopy(CONTACT_EMAIL, 'email')}
                   aria-label={`Copy email address ${CONTACT_EMAIL}`}
                   data-copy-email=""
-                  className="border-2 border-paper bg-ink px-2.5 py-1 font-mono text-[13px] font-medium text-paper hover:border-pink hover:text-pink cursor-pointer focus-visible:outline-3 focus-visible:outline-cyan focus-visible:outline-offset-2"
+                  className="min-h-[44px] border-2 border-paper bg-ink px-3 py-1 font-mono text-[13px] font-medium text-paper hover:border-pink hover:text-pink cursor-pointer focus-visible:outline-3 focus-visible:outline-cyan focus-visible:outline-offset-2"
                 >
                   {emailCopied ? 'copied' : 'copy'}
                 </button>

@@ -62,8 +62,8 @@ export const MOTION_CONFIG = {
     speedLineStagger: 0.02,
   },
   reveal: {
-    start: 'top 82%',
-    fallbackMs: 1500,
+    start: 'top 75%',
+    onScreenSafetyMs: 1500,
   },
   velocity: {
     maxAbs: 2200,
@@ -246,21 +246,57 @@ export interface LetterHoverValues {
   y: number;
 }
 
+export function computeLineLetterPositionT(
+  letterIndex: number,
+  pointerX: number,
+  rectLeft: number,
+  rectWidth: number,
+): number {
+  if (rectWidth <= 0) {
+    return letterIndex;
+  }
+  const rectCenterX = rectLeft + rectWidth / 2;
+  return letterIndex + (pointerX - rectCenterX) / rectWidth;
+}
+
+export function computeLetterHoverStrength(
+  letterIndex: number,
+  positionT: number,
+  radius: number = MOTION_CONFIG.nameHover.radiusFactor,
+): number {
+  if (radius <= 0) {
+    return 0;
+  }
+  const dist = Math.abs(letterIndex - positionT);
+  if (dist >= radius) {
+    return 0;
+  }
+  const u = Math.max(0, Math.min(1, 1 - dist / radius));
+  return Math.max(0, 0.5 * (1 - Math.cos(Math.PI * u)));
+}
+
+export function letterHoverFromStrength(
+  strength: number,
+  fontSizePx: number,
+): LetterHoverValues {
+  const s = Math.max(0, Math.min(1, strength));
+  if (s === 0) {
+    return { scaleX: 1, scaleY: 1, y: 0 };
+  }
+  return {
+    scaleX: 1 + (MOTION_CONFIG.nameHover.maxScaleX - 1) * s,
+    scaleY: 1 + (MOTION_CONFIG.nameHover.maxScaleY - 1) * s,
+    y: -MOTION_CONFIG.nameHover.maxLiftEm * fontSizePx * s,
+  };
+}
+
 export function computeLetterHoverOffset(
   dist: number,
   radius: number,
   fontSizePx: number,
 ): LetterHoverValues {
-  if (radius <= 0 || dist >= radius) {
-    return { scaleX: 1, scaleY: 1, y: 0 };
-  }
-  const t = Math.max(0, Math.min(1, 1 - dist / radius));
-  const influence = 0.5 * (1 - Math.cos(Math.PI * t));
-  return {
-    scaleX: 1 + (MOTION_CONFIG.nameHover.maxScaleX - 1) * influence,
-    scaleY: 1 + (MOTION_CONFIG.nameHover.maxScaleY - 1) * influence,
-    y: -MOTION_CONFIG.nameHover.maxLiftEm * fontSizePx * influence,
-  };
+  const strength = computeLetterHoverStrength(0, dist, radius);
+  return letterHoverFromStrength(strength, fontSizePx);
 }
 
 export interface BurstLettersOptions {
@@ -588,12 +624,22 @@ export function initSmoothScroll(): () => void {
   };
 }
 
-export function useRevealOnScroll<T extends HTMLElement>(
+export interface RevealSetupHandlers {
+  prepare?: () => void;
+  play: (tl: gsap.core.Timeline) => void;
+  finishInstant: () => void;
+  revert?: () => void;
+  isHidden?: () => boolean;
+}
+
+/** Shared section/element reveal hook: zero mount-time timers, plays at top 75%, IO safety net only while on screen. */
+export function useSectionReveal<T extends HTMLElement>(
   ref: RefObject<T | null>,
-  onReveal: (el: T, instant: boolean) => gsap.core.Timeline | void,
+  setup: (el: T) => RevealSetupHandlers,
+  deps: readonly unknown[] = [],
 ): void {
-  const callbackRef = useRef(onReveal);
-  callbackRef.current = onReveal;
+  const setupRef = useRef(setup);
+  setupRef.current = setup;
 
   useLayoutEffect(() => {
     const el = ref.current;
@@ -601,56 +647,144 @@ export function useRevealOnScroll<T extends HTMLElement>(
       return;
     }
 
+    const handlers = setupRef.current(el);
     let revealed = false;
-    let activeTimeline: gsap.core.Timeline | void;
-    let fallbackTimer: number | null = null;
+    let finished = false;
+    let activeTimeline: gsap.core.Timeline | null = null;
+    let onScreenTimer: number | null = null;
     let trigger: ScrollTrigger | null = null;
+    let io: IntersectionObserver | null = null;
 
-    const finishReveal = (instant: boolean) => {
-      if (revealed) {
+    const clearSafetyTimer = () => {
+      if (onScreenTimer !== null) {
+        window.clearTimeout(onScreenTimer);
+        onScreenTimer = null;
+      }
+    };
+
+    const finishInstant = () => {
+      if (finished) {
         return;
       }
       revealed = true;
-      if (fallbackTimer !== null) {
-        window.clearTimeout(fallbackTimer);
-        fallbackTimer = null;
+      finished = true;
+      clearSafetyTimer();
+      io?.disconnect();
+      io = null;
+      activeTimeline?.kill();
+      activeTimeline = null;
+      handlers.finishInstant();
+    };
+
+    const playOnce = (instant: boolean) => {
+      if (revealed) {
+        return;
       }
-      activeTimeline = callbackRef.current(el, instant);
+      if (instant || prefersReducedMotionNow()) {
+        finishInstant();
+        return;
+      }
+      revealed = true;
+      activeTimeline = gsap.timeline({
+        onComplete: () => {
+          finished = true;
+          clearSafetyTimer();
+          io?.disconnect();
+          io = null;
+        },
+      });
+      handlers.play(activeTimeline);
     };
 
     const rect = el.getBoundingClientRect();
-    const alreadyInOrPast = rect.top <= window.innerHeight * 0.88;
+    const entirelyAboveViewport = rect.bottom <= 0;
 
-    if (prefersReducedMotionNow() || alreadyInOrPast) {
-      finishReveal(true);
+    if (prefersReducedMotionNow() || entirelyAboveViewport) {
+      finishInstant();
       return () => {
+        clearSafetyTimer();
+        io?.disconnect();
         activeTimeline?.kill();
+        handlers.revert?.();
       };
     }
 
-    // Set initial hidden state before first paint
-    gsap.set(el, { opacity: 0 });
+    handlers.prepare?.();
 
     trigger = ScrollTrigger.create({
       trigger: el,
       start: MOTION_CONFIG.reveal.start,
       once: true,
-      onEnter: () => finishReveal(false),
-      onLeave: () => finishReveal(true),
-      onEnterBack: () => finishReveal(true),
+      onEnter: () => playOnce(false),
+      onEnterBack: () => playOnce(false),
+      onLeave: () => finishInstant(),
     });
 
-    // Fallback guarantee so content can never stay stuck invisible
-    fallbackTimer = window.setTimeout(() => {
-      finishReveal(true);
-    }, MOTION_CONFIG.reveal.fallbackMs);
+    if (typeof IntersectionObserver !== 'undefined') {
+      io = new IntersectionObserver(
+        ([entry]) => {
+          if (finished) {
+            return;
+          }
+          if (entry.isIntersecting) {
+            if (onScreenTimer === null) {
+              onScreenTimer = window.setTimeout(() => {
+                onScreenTimer = null;
+                if (!revealed || (handlers.isHidden?.() ?? false)) {
+                  finishInstant();
+                }
+              }, MOTION_CONFIG.reveal.onScreenSafetyMs);
+            }
+          } else {
+            clearSafetyTimer();
+          }
+        },
+        { threshold: 0.05 },
+      );
+      io.observe(el);
+    }
+
+    // If the section is already crossing the 75% line at load, trigger its entrance immediately (not instant snap).
+    const startThreshold = window.innerHeight * 0.75;
+    if (rect.top <= startThreshold && rect.bottom > 0) {
+      trigger.kill();
+      trigger = null;
+      playOnce(false);
+    }
 
     return () => {
-      if (fallbackTimer !== null) {
-        window.clearTimeout(fallbackTimer);
-      }
+      clearSafetyTimer();
+      io?.disconnect();
       trigger?.kill();
       activeTimeline?.kill();
+      handlers.revert?.();
     };
-  }, [ref]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ref, ...deps]);
+}
+
+export function useRevealOnScroll<T extends HTMLElement>(
+  ref: RefObject<T | null>,
+  onReveal: (el: T, instant: boolean) => gsap.core.Timeline | void,
+): void {
+  useSectionReveal(ref, (el) => {
+    let customTl: gsap.core.Timeline | void;
+    return {
+      prepare: () => {
+        gsap.set(el, { opacity: 0 });
+      },
+      play: () => {
+        customTl = onReveal(el, false);
+      },
+      finishInstant: () => {
+        customTl?.kill();
+        customTl = onReveal(el, true);
+        gsap.set(el, { opacity: 1, clearProps: 'willChange' });
+      },
+      revert: () => {
+        customTl?.kill();
+      },
+      isHidden: () => parseFloat(getComputedStyle(el).opacity || '1') < 0.99,
+    };
+  });
 }

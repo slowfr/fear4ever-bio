@@ -5,6 +5,7 @@ export interface LoadoutItem {
   title: string;
   description: string;
   items: readonly string[];
+  itemLinks?: Readonly<Record<string, string>>;
   countUnit: { singular: string; plural: string };
   link?: { label: string; href: string };
   mark: 'crosshair' | 'sparkle';
@@ -39,6 +40,15 @@ export const LOADOUT_PANELS: readonly LoadoutItem[] = [
       'Roblox',
       'Stray',
     ],
+    itemLinks: {
+      Fortnite: 'https://www.fortnite.com',
+      CS2: 'https://www.counter-strike.net/cs2',
+      'Watch Dogs 2': 'https://www.ubisoft.com/en-us/game/watch-dogs/watch-dogs-2',
+      Phasmophobia: 'https://store.steampowered.com/app/739630/Phasmophobia/',
+      'Escape the Backrooms': 'https://store.steampowered.com/app/1943950/Escape_the_Backrooms/',
+      Roblox: 'https://www.roblox.com',
+      Stray: 'https://stray.game',
+    },
     countUnit: { singular: 'game', plural: 'games' },
     mark: 'sparkle',
     surfaceClass: 'bg-purple',

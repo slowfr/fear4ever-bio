@@ -35,3 +35,13 @@ test('getLoadoutGridTemplate allocates equal 25fr columns when idle and 46/18 wh
   assert.equal(getLoadoutGridTemplate(0, 4), '46fr 18fr 18fr 18fr');
   assert.equal(getLoadoutGridTemplate(2, 4), '18fr 18fr 46fr 18fr');
 });
+
+test('every game in gaming panel has a valid https URL', () => {
+  const gaming = LOADOUT_PANELS.find((p) => p.id === 'gaming');
+  assert.ok(gaming?.itemLinks);
+  for (const game of gaming.items) {
+    const url = gaming.itemLinks[game];
+    assert.ok(typeof url === 'string' && url.startsWith('https://'), `Missing URL for ${game}`);
+    assert.doesNotThrow(() => new URL(url));
+  }
+});
