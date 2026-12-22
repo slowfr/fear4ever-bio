@@ -143,6 +143,7 @@ export function buildPhotoRecord(
     origWidth?: number | null
     origHeight?: number | null
   },
+  basePath = '/',
 ): PixelPhotoRecord {
   const specs: string[] = []
 
@@ -223,8 +224,9 @@ export function buildPhotoRecord(
       ? exif.Model.trim()
       : ''
 
+  const normalizedBase = basePath.endsWith('/') ? basePath : `${basePath}/`
   const encoded = encodeURIComponent(filename)
-  const fallbackUrl = `/photos/${encoded}`
+  const fallbackUrl = `${normalizedBase}photos/${encoded}`
   const grid: PhotoFormatSources = variants?.grid ?? {
     avif: fallbackUrl,
     webp: fallbackUrl,
@@ -271,6 +273,7 @@ async function ensureResponsiveVariants(
   filename: string,
   index: number,
   cacheDir: string,
+  basePath = '/',
 ): Promise<{
   grid: PhotoFormatSources
   full: PhotoFormatSources
@@ -419,6 +422,9 @@ async function ensureResponsiveVariants(
     await fs.promises.writeFile(manifestPath, JSON.stringify(manifest))
   }
 
+  const normalizedBase = basePath.endsWith('/') ? basePath : `${basePath}/`
+  const toPublicUrl = (name: string) => `${normalizedBase}photos/${name}`
+
   const assets: GeneratedAssetEntry[] = assetSpecs.map((s) => {
     const name = makeAssetName(s.sizeTag, s.ext)
     return {
@@ -433,22 +439,22 @@ async function ensureResponsiveVariants(
     origWidth: manifest.origWidth,
     origHeight: manifest.origHeight,
     grid: {
-      avif: `/photos/${makeAssetName('800', 'avif')}`,
-      webp: `/photos/${makeAssetName('800', 'webp')}`,
-      jpeg: `/photos/${makeAssetName('800', 'jpg')}`,
+      avif: toPublicUrl(makeAssetName('800', 'avif')),
+      webp: toPublicUrl(makeAssetName('800', 'webp')),
+      jpeg: toPublicUrl(makeAssetName('800', 'jpg')),
       width: manifest.gridWidth,
       height: manifest.gridHeight,
     },
     full: {
-      avif: `/photos/${makeAssetName('2000', 'avif')}`,
-      webp: `/photos/${makeAssetName('2000', 'webp')}`,
-      jpeg: `/photos/${makeAssetName('2000', 'jpg')}`,
+      avif: toPublicUrl(makeAssetName('2000', 'avif')),
+      webp: toPublicUrl(makeAssetName('2000', 'webp')),
+      jpeg: toPublicUrl(makeAssetName('2000', 'jpg')),
       width: manifest.fullWidth,
       height: manifest.fullHeight,
     },
     duo: {
-      webp: `/photos/${makeAssetName('duo', 'webp')}`,
-      jpeg: `/photos/${makeAssetName('duo', 'jpg')}`,
+      webp: toPublicUrl(makeAssetName('duo', 'webp')),
+      jpeg: toPublicUrl(makeAssetName('duo', 'jpg')),
       width: manifest.gridWidth,
       height: manifest.gridHeight,
     },
@@ -459,6 +465,7 @@ async function ensureResponsiveVariants(
 async function scanAndProcessPhotos(
   photosDir: string,
   cacheDir: string,
+  basePath = '/',
 ): Promise<{
   photos: PixelPhotoRecord[]
   assets: Map<string, GeneratedAssetEntry>
@@ -484,20 +491,26 @@ async function scanAndProcessPhotos(
             gps: false,
           })
           .catch(() => null) as Promise<ExifPayload | null>,
-        ensureResponsiveVariants(fullPath, filename, index, cacheDir),
+        ensureResponsiveVariants(fullPath, filename, index, cacheDir, basePath),
       ])
 
       for (const asset of processed.assets) {
         assets.set(asset.urlPath, asset)
       }
 
-      return buildPhotoRecord(filename, index, exif, {
-        grid: processed.grid,
-        full: processed.full,
-        duo: processed.duo,
-        origWidth: processed.origWidth,
-        origHeight: processed.origHeight,
-      })
+      return buildPhotoRecord(
+        filename,
+        index,
+        exif,
+        {
+          grid: processed.grid,
+          full: processed.full,
+          duo: processed.duo,
+          origWidth: processed.origWidth,
+          origHeight: processed.origHeight,
+        },
+        basePath,
+      )
     }),
   )
 
@@ -507,6 +520,7 @@ async function scanAndProcessPhotos(
 export function pixelGalleryPlugin(): Plugin {
   const photosDir = path.resolve(process.cwd(), 'photos-original')
   const cacheDir = path.resolve(process.cwd(), 'node_modules/.cache/pixel-gallery')
+  let basePath = '/'
   let assetMap = new Map<string, GeneratedAssetEntry>()
   let scanPromise: Promise<{
     photos: PixelPhotoRecord[]
@@ -515,7 +529,7 @@ export function pixelGalleryPlugin(): Plugin {
 
   const ensureScan = async (force = false) => {
     if (!scanPromise || force) {
-      scanPromise = scanAndProcessPhotos(photosDir, cacheDir).then((res) => {
+      scanPromise = scanAndProcessPhotos(photosDir, cacheDir, basePath).then((res) => {
         assetMap = res.assets
         return res
       })
@@ -525,6 +539,11 @@ export function pixelGalleryPlugin(): Plugin {
 
   return {
     name: 'pixel-gallery',
+    configResolved(config) {
+      const resolved = config.base || '/'
+      basePath = resolved.endsWith('/') ? resolved : `${resolved}/`
+      scanPromise = null
+    },
     resolveId(id) {
       if (id === VIRTUAL_ID) return RESOLVED_ID
       return undefined
