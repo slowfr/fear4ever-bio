@@ -71,8 +71,16 @@ export default function App() {
       </main>
 
       <footer className="border-t-[3px] border-pink bg-ink px-4 py-6 text-paper sm:px-8 lg:px-12">
-        <div className="mx-auto flex max-w-[1344px] flex-wrap items-center justify-between gap-3 font-sans text-[14px] font-medium">
+        <div className="mx-auto flex max-w-[1344px] flex-wrap items-center justify-between gap-4 font-sans text-[14px] font-medium">
           <span>vix2powered / slowframes</span>
+          <a
+            href="https://slowfr.github.io/"
+            data-footer-main-bio=""
+            className="inline-flex min-h-[44px] items-center gap-2 border-2 border-paper bg-ink px-4 font-mono text-[13px] font-bold text-paper transition-colors hover:border-pink hover:bg-pink hover:text-ink focus-visible:outline-3 focus-visible:outline-cyan focus-visible:outline-offset-2"
+          >
+            <span aria-hidden="true">&larr;</span>
+            <span>slowfr.github.io</span>
+          </a>
           <span className="font-mono text-[13px] text-paper-dim">
             {new Date().getFullYear()} · Constanța
           </span>
