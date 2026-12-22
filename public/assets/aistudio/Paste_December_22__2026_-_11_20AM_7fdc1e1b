@@ -1,0 +1,357 @@
+2026-12-22T09:17:09.354Z	Initializing build environment...
+2026-12-22T09:17:15.313Z	Success: Finished initializing build environment
+2026-12-22T09:17:16.159Z	Cloning repository...
+2026-12-22T09:17:18.936Z	Detected the following tools from environment: npm@10.9.2, nodejs@24.22.1
+2026-12-22T09:17:18.937Z	Restoring from dependencies cache
+2026-12-22T09:17:18.938Z	Restoring from build output cache
+2026-12-22T09:17:19.035Z	Installing project dependencies: npm clean-install --progress=false
+2026-12-22T09:17:23.004Z	
+2026-12-22T09:17:23.004Z	added 57 packages, and audited 64 packages in 3s
+2026-12-22T09:17:23.004Z	
+2026-12-22T09:17:23.005Z	18 packages are looking for funding
+2026-12-22T09:17:23.005Z	  run `npm fund` for details
+2026-12-22T09:17:23.006Z	
+2026-12-22T09:17:23.006Z	found 0 vulnerabilities
+2026-12-22T09:17:23.243Z	Executing user build command: npm run build
+2026-12-22T09:17:23.377Z	
+2026-12-22T09:17:23.377Z	> react-example@0.0.0 build
+2026-12-22T09:17:23.377Z	> vite build
+2026-12-22T09:17:23.377Z	
+2026-12-22T09:17:23.671Z	vite v8.4.4 building client environment for production...
+2026-12-22T09:17:23.679Z	transforming...
+2026-12-22T09:18:05.708Z	✓ 71 modules transformed.
+2026-12-22T09:18:05.748Z	rendering chunks...
+2026-12-22T09:18:05.853Z	[vite] VITE_SITE_URL is not set; omitting absolute canonical/og:url/og:image meta tags.
+2026-12-22T09:18:05.861Z	computing gzip size...
+2026-12-22T09:18:05.869Z	dist/index.html                                                 1.34 kB │ gzip:   0.51 kB
+2026-12-22T09:18:05.869Z	dist/photos/36218-ca272f98-800.avif                             2.50 kB
+2026-12-22T09:18:05.869Z	dist/photos/36218-ca272f98-800.webp                             3.81 kB
+2026-12-22T09:18:05.869Z	dist/photos/36173-f16c55e5-800.avif                             7.52 kB
+2026-12-22T09:18:05.869Z	dist/photos/36173-f16c55e5-800.webp                             7.71 kB
+2026-12-22T09:18:05.869Z	dist/photos/36218-ca272f98-800.jpg                              8.29 kB
+2026-12-22T09:18:05.869Z	dist/photos/34474-b7a941a6-800.avif                             9.80 kB
+2026-12-22T09:18:05.869Z	dist/photos/34474-b7a941a6-duo.webp                            10.27 kB
+2026-12-22T09:18:05.869Z	dist/assets/titan-one-latin-400-normal-DwVbh4mi.woff2          10.75 kB
+2026-12-22T09:18:05.869Z	dist/photos/34474-b7a941a6-800.webp                            12.80 kB
+2026-12-22T09:18:05.869Z	dist/photos/36173-f16c55e5-duo.webp                            12.88 kB
+2026-12-22T09:18:05.869Z	dist/photos/36173-f16c55e5-800.jpg                             15.40 kB
+2026-12-22T09:18:05.869Z	dist/photos/36218-ca272f98-2000.avif                           15.72 kB
+2026-12-22T09:18:05.869Z	dist/photos/34474-b7a941a6-duo.jpg                             21.14 kB
+2026-12-22T09:18:05.869Z	dist/assets/jetbrains-mono-latin-500-normal-BWZEU5yA.woff2     21.83 kB
+2026-12-22T09:18:05.869Z	dist/assets/jetbrains-mono-latin-700-normal-BYuf6tUa.woff2     21.90 kB
+2026-12-22T09:18:05.869Z	dist/assets/barlow-condensed-latin-900-normal-SFh9ViAc.woff2   21.96 kB
+2026-12-22T09:18:05.869Z	dist/photos/36173-f16c55e5-duo.jpg                             21.97 kB
+2026-12-22T09:18:05.869Z	dist/assets/barlow-latin-500-normal-BPAOfeC8.woff2             22.00 kB
+2026-12-22T09:18:05.869Z	dist/assets/barlow-condensed-latin-800-normal-BKzMuPgK.woff2   22.46 kB
+2026-12-22T09:18:05.869Z	dist/assets/barlow-latin-600-normal-DILqtrty.woff2             22.77 kB
+2026-12-22T09:18:05.869Z	dist/photos/36218-ca272f98-2000.webp                           23.73 kB
+2026-12-22T09:18:05.869Z	dist/assets/grain-160-peF0BE9P.png                             25.83 kB
+2026-12-22T09:18:05.869Z	dist/photos/34474-b7a941a6-800.jpg                             25.98 kB
+2026-12-22T09:18:05.869Z	dist/photos/36218-ca272f98-duo.webp                            27.38 kB
+2026-12-22T09:18:05.869Z	dist/photos/36173-f16c55e5-2000.avif                           30.91 kB
+2026-12-22T09:18:05.869Z	dist/photos/34474-b7a941a6-2000.avif                           36.27 kB
+2026-12-22T09:18:05.869Z	dist/photos/36173-f16c55e5-2000.webp                           38.19 kB
+2026-12-22T09:18:05.869Z	dist/photos/36218-ca272f98-duo.jpg                             45.67 kB
+2026-12-22T09:18:05.869Z	dist/photos/34305-0e03db0c-800.avif                            47.90 kB
+2026-12-22T09:18:05.870Z	dist/photos/34420-141f23b5-800.avif                            48.45 kB
+2026-12-22T09:18:05.871Z	dist/photos/34474-b7a941a6-2000.webp                           55.25 kB
+2026-12-22T09:18:05.871Z	dist/photos/35291-a2596039-800.avif                            61.52 kB
+2026-12-22T09:18:05.871Z	dist/photos/36218-ca272f98-2000.jpg                            66.51 kB
+2026-12-22T09:18:05.871Z	dist/photos/36173-f16c55e5-2000.jpg                            73.03 kB
+2026-12-22T09:18:05.871Z	dist/photos/35462-bd43dc05-800.avif                            76.00 kB
+2026-12-22T09:18:05.871Z	dist/photos/34420-141f23b5-duo.webp                            77.81 kB
+2026-12-22T09:18:05.871Z	dist/photos/34305-0e03db0c-800.webp                            80.35 kB
+2026-12-22T09:18:05.872Z	dist/photos/34420-141f23b5-duo.jpg                             80.73 kB
+2026-12-22T09:18:05.872Z	dist/photos/34420-141f23b5-800.webp                            82.21 kB
+2026-12-22T09:18:05.872Z	dist/photos/34420-141f23b5-800.jpg                             85.19 kB
+2026-12-22T09:18:05.872Z	dist/photos/34305-0e03db0c-duo.webp                            86.22 kB
+2026-12-22T09:18:05.872Z	dist/photos/34305-0e03db0c-800.jpg                             87.90 kB
+2026-12-22T09:18:05.872Z	dist/photos/34305-0e03db0c-duo.jpg                             92.99 kB
+2026-12-22T09:18:05.872Z	dist/photos/35462-bd43dc05-800.webp                           104.69 kB
+2026-12-22T09:18:05.872Z	dist/photos/35462-bd43dc05-duo.webp                           105.70 kB
+2026-12-22T09:18:05.872Z	dist/photos/34474-b7a941a6-2000.jpg                           110.50 kB
+2026-12-22T09:18:05.872Z	dist/photos/35291-a2596039-800.webp                           112.61 kB
+2026-12-22T09:18:05.872Z	dist/photos/35291-a2596039-duo.webp                           122.22 kB
+2026-12-22T09:18:05.872Z	dist/photos/35462-bd43dc05-duo.jpg                            137.01 kB
+2026-12-22T09:18:05.872Z	dist/photos/35291-a2596039-800.jpg                            139.32 kB
+2026-12-22T09:18:05.872Z	dist/photos/35462-bd43dc05-800.jpg                            141.94 kB
+2026-12-22T09:18:05.872Z	dist/photos/35291-a2596039-duo.jpg                            144.90 kB
+2026-12-22T09:18:05.872Z	dist/photos/34305-0e03db0c-2000.avif                          242.35 kB
+2026-12-22T09:18:05.872Z	dist/photos/35291-a2596039-2000.avif                          329.31 kB
+2026-12-22T09:18:05.873Z	dist/photos/34305-0e03db0c-2000.webp                          369.37 kB
+2026-12-22T09:18:05.873Z	dist/photos/34420-141f23b5-2000.avif                          386.26 kB
+2026-12-22T09:18:05.873Z	dist/photos/35462-bd43dc05-2000.avif                          444.18 kB
+2026-12-22T09:18:05.873Z	dist/photos/34305-0e03db0c-2000.jpg                           454.11 kB
+2026-12-22T09:18:05.873Z	dist/photos/35291-a2596039-2000.webp                          554.25 kB
+2026-12-22T09:18:05.873Z	dist/photos/35462-bd43dc05-2000.webp                          579.29 kB
+2026-12-22T09:18:05.873Z	dist/photos/34420-141f23b5-2000.jpg                           618.81 kB
+2026-12-22T09:18:05.873Z	dist/photos/34420-141f23b5-2000.webp                          638.81 kB
+2026-12-22T09:18:05.873Z	dist/photos/35291-a2596039-2000.jpg                           732.30 kB
+2026-12-22T09:18:05.873Z	dist/photos/35462-bd43dc05-2000.jpg                           790.00 kB
+2026-12-22T09:18:05.873Z	dist/assets/index-Ci96_meH.css                                 57.12 kB │ gzip:  11.51 kB
+2026-12-22T09:18:05.873Z	dist/assets/index-CLULehj2.js                                 558.64 kB │ gzip: 177.26 kB
+2026-12-22T09:18:05.873Z	
+2026-12-22T09:18:05.873Z	✓ built in 42.20s
+2026-12-22T09:18:05.873Z	[plugin builtin:vite-reporter] 
+2026-12-22T09:18:05.873Z	(!) Some chunks are larger than 500 kB after minification. Consider:
+2026-12-22T09:18:05.873Z	- Using dynamic import() to code-split the application
+2026-12-22T09:18:05.873Z	- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+2026-12-22T09:18:05.873Z	- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+2026-12-22T09:18:05.877Z	[PLUGIN_TIMINGS] JavaScript callbacks ran for 42.1s of the 42.2s build (100%).
+2026-12-22T09:18:05.878Z	
+2026-12-22T09:18:05.878Z	  total  %build  calls    avg    max  callback
+2026-12-22T09:18:05.878Z	  41.9s     99%     69  607ms  41.9s  plugin pixel-gallery · load
+2026-12-22T09:18:05.878Z	
+2026-12-22T09:18:05.878Z	Learn more at https://rolldown.rs/reference/InputOptions.checks#bundlertimings
+2026-12-22T09:18:05.878Z	
+2026-12-22T09:18:05.917Z	Success: Build command completed
+2026-12-22T09:18:06.167Z	Executing user deploy command: npx wrangler deploy
+2026-12-22T09:18:06.713Z	npm warn exec The following package was not found and will be installed: wrangler@4.176.2
+2026-12-22T09:18:13.588Z	npm warn deprecated node-domexception@1.0.0: Use your platform's native DOMException instead
+2026-12-22T09:18:16.738Z	
+2026-12-22T09:18:16.738Z	 ⛅️ wrangler 4.176.2
+2026-12-22T09:18:16.739Z	────────────────────
+2026-12-22T09:18:16.806Z	
+2026-12-22T09:18:16.807Z	Detected Project Settings:
+2026-12-22T09:18:16.807Z	 - Worker Name: fear4ever-bio
+2026-12-22T09:18:16.807Z	 - Framework: Vite
+2026-12-22T09:18:16.807Z	 - Build Command: npm run build
+2026-12-22T09:18:16.807Z	 - Output Directory: dist
+2026-12-22T09:18:16.807Z	
+2026-12-22T09:18:16.807Z	? Do you want to modify these settings?
+2026-12-22T09:18:16.807Z	🤖 Using fallback value in non-interactive context: no
+2026-12-22T09:18:16.835Z	
+2026-12-22T09:18:16.840Z	📦 Install packages:
+2026-12-22T09:18:16.840Z	 - wrangler (devDependency)
+2026-12-22T09:18:16.841Z	 - @cloudflare/vite-plugin@^1.72.1 (devDependency)
+2026-12-22T09:18:16.841Z	
+2026-12-22T09:18:16.841Z	📝 Update package.json scripts:
+2026-12-22T09:18:16.841Z	 - "deploy": "npm run build && wrangler deploy"
+2026-12-22T09:18:16.841Z	 - "preview": "npm run build && wrangler dev"
+2026-12-22T09:18:16.841Z	
+2026-12-22T09:18:16.841Z	📄 Create wrangler.jsonc:
+2026-12-22T09:18:16.841Z	  {
+2026-12-22T09:18:16.841Z	    "$schema": "node_modules/wrangler/config-schema.json",
+2026-12-22T09:18:16.841Z	    "name": "fear4ever-bio",
+2026-12-22T09:18:16.841Z	    "compatibility_date": "2026-12-17",
+2026-12-22T09:18:16.841Z	    "observability": {
+2026-12-22T09:18:16.841Z	      "enabled": true
+2026-12-22T09:18:16.841Z	    },
+2026-12-22T09:18:16.841Z	    "assets": {
+2026-12-22T09:18:16.841Z	      "not_found_handling": "single-page-application"
+2026-12-22T09:18:16.841Z	    }
+2026-12-22T09:18:16.841Z	  }
+2026-12-22T09:18:16.841Z	
+2026-12-22T09:18:16.850Z	🛠️  Configuring project for Vite
+2026-12-22T09:18:16.850Z	
+2026-12-22T09:18:16.850Z	? Proceed with setup?
+2026-12-22T09:18:16.850Z	🤖 Using fallback value in non-interactive context: yes
+2026-12-22T09:18:25.299Z	├ Adding Wrangler files to the .gitignore file
+2026-12-22T09:18:25.299Z	│ updated .gitignore file
+2026-12-22T09:18:25.299Z	│
+2026-12-22T09:18:25.299Z	[build] Running: npm run build
+2026-12-22T09:18:25.401Z	[build] 
+2026-12-22T09:18:25.401Z	[build] > react-example@0.0.0 build
+2026-12-22T09:18:25.401Z	[build] > vite build
+2026-12-22T09:18:25.401Z	[build] 
+2026-12-22T09:18:25.401Z	[build] 
+2026-12-22T09:18:26.378Z	[build] vite v8.4.4 building client environment for production...
+2026-12-22T09:18:26.379Z	[build] 
+2026-12-22T09:18:26.387Z	[build] transforming...
+2026-12-22T09:18:26.387Z	[build] 
+2026-12-22T09:18:26.666Z	[build] ✓ 71 modules transformed.
+2026-12-22T09:18:26.667Z	[build] 
+2026-12-22T09:18:26.695Z	[build] rendering chunks...
+2026-12-22T09:18:26.697Z	[build] 
+2026-12-22T09:18:26.806Z	[build] [vite] VITE_SITE_URL is not set; omitting absolute canonical/og:url/og:image meta tags.
+2026-12-22T09:18:26.806Z	[build] 
+2026-12-22T09:18:26.813Z	[build] computing gzip size...
+2026-12-22T09:18:26.814Z	[build] 
+2026-12-22T09:18:26.821Z	[build] dist/.assetsignore                                              0.02 kB
+2026-12-22T09:18:26.821Z	[build] dist/wrangler.json                                              1.28 kB │ gzip:   0.64 kB
+2026-12-22T09:18:26.822Z	[build] dist/index.html                                                 1.34 kB │ gzip:   0.51 kB
+2026-12-22T09:18:26.822Z	[build] dist/photos/36218-ca272f98-800.avif                             2.50 kB
+2026-12-22T09:18:26.822Z	[build] dist/photos/36218-ca272f98-800.webp                             3.81 kB
+2026-12-22T09:18:26.822Z	[build] dist/photos/36173-f16c55e5-800.avif                             7.52 kB
+2026-12-22T09:18:26.822Z	[build] dist/photos/36173-f16c55e5-800.webp                             7.71 kB
+2026-12-22T09:18:26.822Z	[build] dist/photos/36218-ca272f98-800.jpg                              8.29 kB
+2026-12-22T09:18:26.822Z	[build] dist/photos/34474-b7a941a6-800.avif                             9.80 kB
+2026-12-22T09:18:26.822Z	[build] dist/photos/34474-b7a941a6-duo.webp                            10.27 kB
+2026-12-22T09:18:26.822Z	[build] dist/assets/titan-one-latin-400-normal-DwVbh4mi.woff2          10.75 kB
+2026-12-22T09:18:26.822Z	[build] dist/photos/34474-b7a941a6-800.webp                            12.80 kB
+2026-12-22T09:18:26.822Z	[build] dist/photos/36173-f16c55e5-duo.webp                            12.88 kB
+2026-12-22T09:18:26.822Z	[build] dist/photos/36173-f16c55e5-800.jpg                             15.40 kB
+2026-12-22T09:18:26.822Z	[build] dist/photos/36218-ca272f98-2000.avif                           15.72 kB
+2026-12-22T09:18:26.822Z	[build] dist/photos/34474-b7a941a6-duo.jpg                             21.14 kB
+2026-12-22T09:18:26.822Z	[build] dist/assets/jetbrains-mono-latin-500-normal-BWZEU5yA.woff2     21.83 kB
+2026-12-22T09:18:26.822Z	[build] dist/assets/jetbrains-mono-latin-700-normal-BYuf6tUa.woff2     21.90 kB
+2026-12-22T09:18:26.822Z	[build] dist/assets/barlow-condensed-latin-900-normal-SFh9ViAc.woff2   21.96 kB
+2026-12-22T09:18:26.822Z	[build] dist/photos/36173-f16c55e5-duo.jpg                             21.97 kB
+2026-12-22T09:18:26.822Z	[build] dist/assets/barlow-latin-500-normal-BPAOfeC8.woff2             22.00 kB
+2026-12-22T09:18:26.823Z	[build] dist/assets/barlow-condensed-latin-800-normal-BKzMuPgK.woff2   22.46 kB
+2026-12-22T09:18:26.823Z	[build] dist/assets/barlow-latin-600-normal-DILqtrty.woff2             22.77 kB
+2026-12-22T09:18:26.823Z	[build] dist/photos/36218-ca272f98-2000.webp                           23.73 kB
+2026-12-22T09:18:26.823Z	[build] dist/assets/grain-160-peF0BE9P.png                             25.83 kB
+2026-12-22T09:18:26.823Z	[build] dist/photos/34474-b7a941a6-800.jpg                             25.98 kB
+2026-12-22T09:18:26.823Z	[build] dist/photos/36218-ca272f98-duo.webp                            27.38 kB
+2026-12-22T09:18:26.823Z	[build] dist/photos/36173-f16c55e5-2000.avif                           30.91 kB
+2026-12-22T09:18:26.823Z	[build] dist/photos/34474-b7a941a6-2000.avif                           36.27 kB
+2026-12-22T09:18:26.823Z	[build] dist/photos/36173-f16c55e5-2000.webp                           38.19 kB
+2026-12-22T09:18:26.823Z	[build] dist/photos/36218-ca272f98-duo.jpg                             45.67 kB
+2026-12-22T09:18:26.823Z	[build] dist/photos/34305-0e03db0c-800.avif                            47.90 kB
+2026-12-22T09:18:26.823Z	[build] dist/photos/34420-141f23b5-800.avif                            48.45 kB
+2026-12-22T09:18:26.823Z	[build] dist/photos/34474-b7a941a6-2000.webp                           55.25 kB
+2026-12-22T09:18:26.823Z	[build] dist/photos/35291-a2596039-800.avif                            61.52 kB
+2026-12-22T09:18:26.823Z	[build] dist/photos/36218-ca272f98-2000.jpg                            66.51 kB
+2026-12-22T09:18:26.823Z	[build] dist/photos/36173-f16c55e5-2000.jpg                            73.03 kB
+2026-12-22T09:18:26.823Z	[build] dist/photos/35462-bd43dc05-800.avif                            76.00 kB
+2026-12-22T09:18:26.823Z	[build] dist/photos/34420-141f23b5-duo.webp                            77.81 kB
+2026-12-22T09:18:26.823Z	[build] dist/photos/34305-0e03db0c-800.webp                            80.35 kB
+2026-12-22T09:18:26.823Z	[build] dist/photos/34420-141f23b5-duo.jpg                             80.73 kB
+2026-12-22T09:18:26.823Z	[build] dist/photos/34420-141f23b5-800.webp                            82.21 kB
+2026-12-22T09:18:26.823Z	[build] dist/photos/34420-141f23b5-800.jpg                             85.19 kB
+2026-12-22T09:18:26.823Z	[build] dist/photos/34305-0e03db0c-duo.webp                            86.22 kB
+2026-12-22T09:18:26.823Z	[build] dist/photos/34305-0e03db0c-800.jpg                             87.90 kB
+2026-12-22T09:18:26.823Z	[build] dist/photos/34305-0e03db0c-duo.jpg                             92.99 kB
+2026-12-22T09:18:26.823Z	[build] dist/photos/35462-bd43dc05-800.webp                           104.69 kB
+2026-12-22T09:18:26.823Z	[build] dist/photos/35462-bd43dc05-duo.webp                           105.70 kB
+2026-12-22T09:18:26.823Z	[build] dist/photos/34474-b7a941a6-2000.jpg                           110.50 kB
+2026-12-22T09:18:26.823Z	[build] dist/photos/35291-a2596039-800.webp                           112.61 kB
+2026-12-22T09:18:26.823Z	[build] dist/photos/35291-a2596039-duo.webp                           122.22 kB
+2026-12-22T09:18:26.823Z	[build] dist/photos/35462-bd43dc05-duo.jpg                            137.01 kB
+2026-12-22T09:18:26.823Z	[build] dist/photos/35291-a2596039-800.jpg                            139.32 kB
+2026-12-22T09:18:26.823Z	[build] dist/photos/35462-bd43dc05-800.jpg                            141.94 kB
+2026-12-22T09:18:26.823Z	[build] dist/photos/35291-a2596039-duo.jpg                            144.90 kB
+2026-12-22T09:18:26.823Z	[build] dist/photos/34305-0e03db0c-2000.avif                          242.35 kB
+2026-12-22T09:18:26.823Z	[build] dist/photos/35291-a2596039-2000.avif                          329.31 kB
+2026-12-22T09:18:26.823Z	[build] dist/photos/34305-0e03db0c-2000.webp                          369.37 kB
+2026-12-22T09:18:26.823Z	[build] dist/photos/34420-141f23b5-2000.avif                          386.26 kB
+2026-12-22T09:18:26.823Z	[build] dist/photos/35462-bd43dc05-2000.avif                          444.18 kB
+2026-12-22T09:18:26.823Z	[build] dist/photos/34305-0e03db0c-2000.jpg                           454.11 kB
+2026-12-22T09:18:26.823Z	[build] dist/photos/35291-a2596039-2000.webp                          554.25 kB
+2026-12-22T09:18:26.823Z	[build] dist/photos/35462-bd43dc05-2000.webp                          579.29 kB
+2026-12-22T09:18:26.824Z	[build] dist/photos/34420-141f23b5-2000.jpg                           618.81 kB
+2026-12-22T09:18:26.824Z	[build] dist/photos/34420-141f23b5-2000.webp                          638.81 kB
+2026-12-22T09:18:26.824Z	[build] dist/photos/35291-a2596039-2000.jpg                           732.30 kB
+2026-12-22T09:18:26.824Z	[build] dist/photos/35462-bd43dc05-2000.jpg                           790.00 kB
+2026-12-22T09:18:26.824Z	[build] dist/assets/index-Ci96_meH.css                                 57.12 kB │ gzip:  11.51 kB
+2026-12-22T09:18:26.824Z	[build] dist/assets/index-CLULehj2.js                                 558.64 kB │ gzip: 177.26 kB
+2026-12-22T09:18:26.824Z	[build] 
+2026-12-22T09:18:26.824Z	[build] 
+2026-12-22T09:18:26.824Z	[build] [plugin builtin:vite-reporter] 
+2026-12-22T09:18:26.824Z	[build] (!) Some chunks are larger than 500 kB after minification. Consider:
+2026-12-22T09:18:26.824Z	[build] - Using dynamic import() to code-split the application
+2026-12-22T09:18:26.824Z	[build] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+2026-12-22T09:18:26.824Z	[build] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+2026-12-22T09:18:26.824Z	[build] 
+2026-12-22T09:18:26.826Z	[build] ✓ built in 447ms
+2026-12-22T09:18:26.826Z	[build] 
+2026-12-22T09:18:26.891Z	Using redirected Wrangler configuration.
+2026-12-22T09:18:26.891Z	 - Configuration being used: "dist/wrangler.json"
+2026-12-22T09:18:26.891Z	 - Original user's configuration: "wrangler.jsonc"
+2026-12-22T09:18:26.892Z	 - Deploy configuration file: ".wrangler/deploy/config.json"
+2026-12-22T09:18:28.143Z	🌀 Building list of assets...
+2026-12-22T09:18:28.144Z	✨ Read 79 files from the assets directory /opt/buildhome/repo/dist
+2026-12-22T09:18:28.212Z	🌀 Starting asset upload...
+2026-12-22T09:18:29.531Z	🌀 Found 74 new or modified static assets to upload. Proceeding with upload...
+2026-12-22T09:18:29.531Z	+ /favicon.svg
+2026-12-22T09:18:29.532Z	+ /photos/36218-ca272f98-800.webp
+2026-12-22T09:18:29.532Z	+ /photos/36218-ca272f98-800.jpg
+2026-12-22T09:18:29.532Z	+ /assets/titan-one-latin-400-normal-DwVbh4mi.woff2
+2026-12-22T09:18:29.532Z	+ /photos/36173-f16c55e5-800.jpg
+2026-12-22T09:18:29.532Z	+ /assets/jetbrains-mono-latin-500-normal-BWZEU5yA.woff2
+2026-12-22T09:18:29.532Z	+ /photos/36173-f16c55e5-duo.jpg
+2026-12-22T09:18:29.532Z	+ /assets/barlow-latin-600-normal-DILqtrty.woff2
+2026-12-22T09:18:29.532Z	+ /photos/34474-b7a941a6-800.jpg
+2026-12-22T09:18:29.532Z	+ /og-image.png
+2026-12-22T09:18:29.532Z	+ /photos/36218-ca272f98-duo.jpg
+2026-12-22T09:18:29.532Z	+ /photos/34474-b7a941a6-2000.webp
+2026-12-22T09:18:29.532Z	+ /photos/36218-ca272f98-2000.jpg
+2026-12-22T09:18:29.532Z	+ /photos/34420-141f23b5-duo.webp
+2026-12-22T09:18:29.532Z	+ /photos/34420-141f23b5-800.webp
+2026-12-22T09:18:29.532Z	+ /photos/34305-0e03db0c-800.jpg
+2026-12-22T09:18:29.532Z	+ /photos/35462-bd43dc05-duo.webp
+2026-12-22T09:18:29.532Z	+ /photos/35291-a2596039-duo.webp
+2026-12-22T09:18:29.532Z	+ /photos/35462-bd43dc05-800.jpg
+2026-12-22T09:18:29.532Z	+ /photos/35291-a2596039-2000.avif
+2026-12-22T09:18:29.533Z	+ /photos/35462-bd43dc05-2000.avif
+2026-12-22T09:18:29.533Z	+ /photos/35291-a2596039-2000.webp
+2026-12-22T09:18:29.534Z	+ /photos/34420-141f23b5-2000.jpg
+2026-12-22T09:18:29.534Z	+ /photos/35462-bd43dc05-2000.jpg
+2026-12-22T09:18:29.534Z	+ /assets/aistudio/image_56c62208.png
+2026-12-22T09:18:29.534Z	+ /index.html
+2026-12-22T09:18:29.534Z	+ /photos/36173-f16c55e5-800.avif
+2026-12-22T09:18:29.534Z	+ /photos/34474-b7a941a6-800.avif
+2026-12-22T09:18:29.534Z	+ /photos/34474-b7a941a6-800.webp
+2026-12-22T09:18:29.534Z	+ /photos/36218-ca272f98-2000.avif
+2026-12-22T09:18:29.534Z	+ /assets/jetbrains-mono-latin-700-normal-BYuf6tUa.woff2
+2026-12-22T09:18:29.534Z	+ /assets/barlow-latin-500-normal-BPAOfeC8.woff2
+2026-12-22T09:18:29.534Z	+ /photos/36218-ca272f98-2000.webp
+2026-12-22T09:18:29.534Z	+ /photos/36218-ca272f98-duo.webp
+2026-12-22T09:18:29.534Z	+ /photos/34474-b7a941a6-2000.avif
+2026-12-22T09:18:29.535Z	+ /photos/34305-0e03db0c-800.avif
+2026-12-22T09:18:29.535Z	+ /assets/index-Ci96_meH.css
+2026-12-22T09:18:29.535Z	+ /photos/36173-f16c55e5-2000.jpg
+2026-12-22T09:18:29.535Z	+ /photos/34305-0e03db0c-800.webp
+2026-12-22T09:18:29.535Z	+ /photos/34420-141f23b5-800.jpg
+2026-12-22T09:18:29.535Z	+ /photos/34305-0e03db0c-duo.jpg
+2026-12-22T09:18:29.535Z	+ /photos/34474-b7a941a6-2000.jpg
+2026-12-22T09:18:29.535Z	+ /photos/35462-bd43dc05-duo.jpg
+2026-12-22T09:18:29.535Z	+ /photos/35291-a2596039-duo.jpg
+2026-12-22T09:18:29.535Z	+ /photos/34305-0e03db0c-2000.webp
+2026-12-22T09:18:29.535Z	+ /photos/34305-0e03db0c-2000.jpg
+2026-12-22T09:18:29.535Z	+ /assets/index-CLULehj2.js
+2026-12-22T09:18:29.535Z	+ /photos/34420-141f23b5-2000.webp
+2026-12-22T09:18:29.535Z	+ /assets/aistudio/image_ec632a90.png
+2026-12-22T09:18:29.535Z	+ /assets/aistudio/image_c8774790.png
+2026-12-22T09:18:29.535Z	+ /photos/36218-ca272f98-800.avif
+2026-12-22T09:18:29.535Z	+ /photos/36173-f16c55e5-800.webp
+2026-12-22T09:18:29.535Z	+ /photos/34474-b7a941a6-duo.webp
+2026-12-22T09:18:29.535Z	+ /photos/36173-f16c55e5-duo.webp
+2026-12-22T09:18:29.535Z	+ /photos/34474-b7a941a6-duo.jpg
+2026-12-22T09:18:29.535Z	+ /assets/barlow-condensed-latin-900-normal-SFh9ViAc.woff2
+2026-12-22T09:18:29.535Z	+ /assets/barlow-condensed-latin-800-normal-BKzMuPgK.woff2
+2026-12-22T09:18:29.535Z	+ /assets/grain-160-peF0BE9P.png
+2026-12-22T09:18:29.535Z	+ /photos/36173-f16c55e5-2000.avif
+2026-12-22T09:18:29.535Z	+ /photos/36173-f16c55e5-2000.webp
+2026-12-22T09:18:29.535Z	+ /photos/34420-141f23b5-800.avif
+2026-12-22T09:18:29.535Z	+ /photos/35291-a2596039-800.avif
+2026-12-22T09:18:29.535Z	+ /photos/35462-bd43dc05-800.avif
+2026-12-22T09:18:29.535Z	+ /photos/34420-141f23b5-duo.jpg
+2026-12-22T09:18:29.535Z	+ /photos/34305-0e03db0c-duo.webp
+2026-12-22T09:18:29.535Z	+ /photos/35462-bd43dc05-800.webp
+2026-12-22T09:18:29.535Z	+ /photos/35291-a2596039-800.webp
+2026-12-22T09:18:29.535Z	+ /photos/35291-a2596039-800.jpg
+2026-12-22T09:18:29.535Z	+ /photos/34305-0e03db0c-2000.avif
+2026-12-22T09:18:29.535Z	+ /photos/34420-141f23b5-2000.avif
+2026-12-22T09:18:29.535Z	+ /assets/aistudio/image_f7961b26.png
+2026-12-22T09:18:29.535Z	+ /photos/35462-bd43dc05-2000.webp
+2026-12-22T09:18:29.535Z	+ /photos/35291-a2596039-2000.jpg
+2026-12-22T09:18:29.535Z	+ /assets/aistudio/image_8f964dcb.png
+2026-12-22T09:18:30.830Z	Uploaded 24 of 74 assets
+2026-12-22T09:18:31.546Z	Uploaded 49 of 74 assets
+2026-12-22T09:18:31.623Z	Uploaded 74 of 74 assets
+2026-12-22T09:18:31.623Z	✨ Success! Uploaded 74 files (2.09 sec)
+2026-12-22T09:18:31.623Z	
+2026-12-22T09:18:31.635Z	Total Upload: 0.33 KiB / gzip: 0.24 KiB
+2026-12-22T09:18:32.456Z	Uploaded fear4ever-bio (4.54 sec)
+2026-12-22T09:18:33.041Z	▲ [WARNING] Because 'workers_dev' is not in your wrangler.jsonc, it will be enabled for this deployment by default.
+2026-12-22T09:18:33.041Z	
+2026-12-22T09:18:33.041Z	  To override this setting, you can disable workers.dev by explicitly setting 'workers_dev = false' in your wrangler.jsonc.
+2026-12-22T09:18:33.041Z	
+2026-12-22T09:18:33.041Z	
+2026-12-22T09:18:33.041Z	▲ [WARNING] Because your 'workers.dev' route is enabled and your 'preview_urls' setting is not in your wrangler.jsonc, Preview URLs will be enabled for this deployment by default.
+2026-12-22T09:18:33.041Z	
+2026-12-22T09:18:33.041Z	  To override this setting, you can disable Preview URLs by explicitly setting 'preview_urls = false' in your wrangler.jsonc.
+2026-12-22T09:18:33.041Z	
+2026-12-22T09:18:33.041Z	
+2026-12-22T09:18:33.041Z	Deployed fear4ever-bio triggers (0.59 sec)
+2026-12-22T09:18:33.041Z	  https://fear4ever-bio.2poweredframes.workers.dev
+2026-12-22T09:18:33.042Z	Current Version ID: 23badf9b-3f81-43dc-b8c7-4a261377454a
+2026-12-22T09:18:33.043Z	
+2026-12-22T09:18:33.043Z	Cloudflare collects anonymous telemetry about your usage of Wrangler. Learn more at https://github.com/cloudflare/workers-sdk/tree/main/packages/wrangler/telemetry.md
+2026-12-22T09:18:33.104Z	Success: Deploy command completed
+2026-12-22T09:18:33.106Z	Uploading to dependency cache
+2026-12-22T09:18:33.110Z	Skipping build output cache as it's not supported for your project
+2026-12-22T09:18:36.914Z	Success: Dependencies uploaded to build cache.
+2026-12-22T09:18:37.081Z	✨ Success! Build completed.
